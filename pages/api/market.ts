@@ -341,22 +341,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }, {});
     const lseUsdOffline = lseUsdResults.every((m: any) => m.status === 'offline');
 
-    // Classifica o VIX em estágios inspirados no CNN Fear & Greed Index.
-    // Escala invertida em relação à CNN (VIX alto = medo, não ganância).
-    // Calibrada contra pares reais VIX↔CNN verificados (não apenas teoria):
-    //   - 20/11/2026: VIX 35,89 → CNN 10 (Extreme Fear) — bate.
-    //   - 24/04/2026: VIX 18,84 → CNN 67 (Greed) — a calibração anterior
-    //     classificava isso como "Neutral", escala estava deslocada para
-    //     cima; recalibrado para baixo nesta versão.
-    //   - padrão geral: VIX 10-15 costuma coincidir com "Extreme Greed".
-    // Faixas assimétricas: pânico dispara mais rápido/forte que euforia.
-    function classifyVix(vix: number | null): string | null {
-      if (vix === null) return null;
-      if (vix < 13) return 'Extreme Greed';
-      if (vix < 17) return 'Greed';
-      if (vix < 21) return 'Neutral';
-      if (vix < 28) return 'Fear';
-      return 'Extreme Fear';
+    // Classifica um score 0-100 (não o VIX diretamente) no estágio
+    // correspondente. CRÍTICO: estas faixas devem bater exatamente com
+    // GAUGE_ZONES em components/mercados/FearGreedCard.tsx — stage (texto)
+    // e score (posição do ponteiro) vêm de fórmulas diferentes
+    // (classifyVix vs. vixToScore), então se as faixas usadas aqui não
+    // forem as MESMAS zonas que o gauge desenha, texto e ponteiro podem
+    // apontar para estágios diferentes. Bug real encontrado em 03/12/2026:
+    // VIX 18,89 classificava como "Neutral" por uma escala de VIX direta,
+    // mas o score correspondente (67) caía visualmente em "Euforia" no
+    // gauge — ponteiro e rótulo discordavam. Fix: derivar sempre o stage
+    // do score, nunca do VIX bruto em uma escala separada.
+    function classifyScore(score: number | null): string | null {
+      if (score === null) return null;
+      if (score < 24) return 'Extreme Fear';
+      if (score < 44) return 'Fear';
+      if (score < 56) return 'Neutral';
+      if (score < 76) return 'Greed';
+      return 'Extreme Greed';
     }
 
     // Converte VIX num score contínuo 0-100 (estilo CNN) para alimentar o
@@ -391,10 +393,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const fearGreedMap = fearGreedResults.reduce((acc: any, cur: any) => {
       const vix = cur.status === 'offline' ? null : cur.price;
+      const score = vixToScore(vix);
       acc[cur.key] = {
         vix,
-        stage: classifyVix(vix),
-        score: vixToScore(vix),
+        stage: classifyScore(score),
+        score,
         status: cur.status,
       };
       return acc;
