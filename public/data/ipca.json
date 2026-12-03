@@ -3,7 +3,7 @@
   "series_name": "IPCA — Índice de Preços ao Consumidor Amplo (% mensal)",
   "base_date": "1999-12-31",
   "base_value": 1,
-  "last_updated": "2026-11-29T22:19:28.237Z",
+  "last_updated": "2026-12-03T17:35:58.924Z",
   "source": "BCB — bcdata.sgs.433 + Expectativas Focus",
   "data": [
     {
@@ -41096,254 +41096,254 @@
     },
     {
       "date": "2026-11-03",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85227319,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85224902,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-04",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85319346,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85314511,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-05",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85411391,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85404137,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-06",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85503453,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85493779,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-09",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85595533,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85583438,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-10",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.8568763,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85673114,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-11",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85779744,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85762806,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-12",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85871876,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85852514,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-13",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.85964025,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.85942239,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-16",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86056192,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86031981,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-17",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86148377,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86121739,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-18",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86240579,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86211514,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-19",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86332798,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86301305,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-20",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86425035,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86391113,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-23",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86517289,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86480938,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-24",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86609561,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86570779,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-25",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.8670185,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86660637,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-26",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86794157,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86750511,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-27",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86886482,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.86840402,
       "tipo": "projecao"
     },
     {
       "date": "2026-11-30",
-      "taxa_diaria": 0.01896579,
-      "indice": 4.86978823,
+      "taxa_diaria": 0.01846756,
+      "indice": 4.8693031,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-01",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87117859,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.87071575,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-02",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87256934,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.87212882,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-03",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87396049,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.8735423,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-04",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87535203,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.87495618,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-07",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87674398,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.87637048,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-08",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87813632,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.87778518,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-09",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.87952905,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.8792003,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-10",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88092219,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88061583,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-11",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88231572,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88203176,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-14",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88370965,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88344811,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-15",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88510398,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88486487,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-16",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88649871,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88628204,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-17",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88789384,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88769962,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-18",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.88928936,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.88911762,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-21",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.89068528,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.89053602,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-22",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.8920816,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.89195484,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-23",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.89347832,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.89337406,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-24",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.89487544,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.8947937,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-28",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.89627296,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.89621375,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-29",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.89767087,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.89763422,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-30",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.89906919,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.89905509,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-31",
-      "taxa_diaria": 0.02855061,
-      "indice": 4.9004679,
+      "taxa_diaria": 0.02901145,
+      "indice": 4.90047638,
       "tipo": "projecao"
     }
   ]
