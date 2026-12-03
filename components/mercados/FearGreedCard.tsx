@@ -148,8 +148,8 @@ export default function FearGreedCard({ data }: FearGreedCardProps) {
       </div>
 
       <div className="flex items-start gap-2 mt-1">
-        {renderGaugeBlock('fg-us', 'Estados Unidos', 'CBOE VIX', us)}
         {renderGaugeBlock('fg-br', 'Brasil', 'S&P/B3 Ibovespa VIX', br)}
+        {renderGaugeBlock('fg-us', 'Estados Unidos', 'CBOE VIX', us)}
       </div>
 
       <div className="text-[8px] text-[#6a8db0] dark:text-slate-500 mt-2.5 px-0.5 leading-snug">

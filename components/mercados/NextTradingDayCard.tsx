@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   parseHolidaysMarkdown,
   mergeAndSortHolidays,
@@ -7,11 +7,18 @@ import {
   MarketHoliday,
   MercadoId,
 } from '../../lib/marketHolidays';
+import { USFlag, UKFlag, BRFlag } from './Flags';
 
 const MERCADO_LABELS: Record<MercadoId, string> = {
   B3: 'BR',
   NYSE: 'USA',
   LSE: 'UK',
+};
+
+const MERCADO_FLAGS: Record<MercadoId, React.FC> = {
+  B3: BRFlag,
+  NYSE: USFlag,
+  LSE: UKFlag,
 };
 
 function tipoColor(tipo: string): string {
@@ -78,12 +85,15 @@ export default function NextTradingDayCard() {
             const obsComTexto = g.observacoesPorMercado.filter((o) => o.observacoes !== '—');
             return (
               <div key={idx} className="py-2 border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
-                <div className="flex items-baseline gap-2 mb-0.5">
+                <div className="flex items-center gap-2 mb-0.5">
                   <span className="text-xs font-bold text-[#04101e] dark:text-slate-200">
                     {g.date}
                   </span>
-                  <span className="text-[10px] font-bold text-[#294c72] dark:text-slate-400 uppercase tracking-wider">
-                    {g.mercados.map((m) => MERCADO_LABELS[m]).join(', ')}
+                  <span className="flex items-center gap-1">
+                    {g.mercados.map((m) => {
+                      const Flag = MERCADO_FLAGS[m];
+                      return <Flag key={m} />;
+                    })}
                   </span>
                   <span className={`text-[9px] font-bold uppercase tracking-wider ml-auto ${tipoColor(g.tipo)}`}>
                     {g.tipo}
