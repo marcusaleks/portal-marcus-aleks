@@ -3,7 +3,7 @@
   "series_name": "SELIC — Taxa diária (% a.d.)",
   "base_date": "1999-12-31",
   "base_value": 1,
-  "last_updated": "2026-12-03T17:35:58.924Z",
+  "last_updated": "2026-12-04T01:23:14.382Z",
   "source": "BCB — bcdata.sgs.11 + Série 432 (projeção COPOM)",
   "data": [
     {
@@ -40568,32 +40568,32 @@
     },
     {
       "date": "2026-12-03",
-      "taxa_diaria": 0.051137,
-      "indice": 22.24650815,
-      "tipo": "projecao"
+      "taxa_diaria": 0.050788,
+      "indice": 22.2464305,
+      "tipo": "historico"
     },
     {
       "date": "2026-12-04",
       "taxa_diaria": 0.051137,
-      "indice": 22.2578844,
+      "indice": 22.25780671,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-07",
       "taxa_diaria": 0.051137,
-      "indice": 22.26926646,
+      "indice": 22.26918873,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-08",
       "taxa_diaria": 0.051137,
-      "indice": 22.28065435,
+      "indice": 22.28057658,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-09",
       "taxa_diaria": 0.051137,
-      "indice": 22.29204806,
+      "indice": 22.29197025,
       "tipo": "projecao"
     }
   ]
