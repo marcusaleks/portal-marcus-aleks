@@ -145,6 +145,13 @@ function loadTreasuries() {
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).end();
 
+  // Cache de edge da Vercel (mesmo padrão de pages/api/news.ts) — reduz o
+  // número de vezes que esta rota de fato chama BRAPI/Yahoo/CoinGecko por
+  // carregamento de página, já que a cota mensal gratuita da BRAPI
+  // (1.000 req/30d) é consumida mesmo com o batch de símbolos em 1
+  // requisição só (ver fix de 07/12/2026 abaixo).
+  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
+
   const token = process.env.BRAPI_TOKEN;
   const symbols = [
     '^BVSP', 'AXIA3', 'BBAS3', 'BBDC3', 'BBSE3', 'CMIG4', 'CSMG3',
@@ -173,79 +180,64 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     'XPML11': { name: 'XP Malls FII', price: 112.45, changePercent: 0.65, logo: 'https://icons.brapi.dev/icons/XPML11.svg' }
   };
 
+  // Fallback por símbolo, usado quando a BRAPI falha (cota mensal excedida,
+  // rate limit, timeout etc.) para o lote inteiro ou quando um símbolo
+  // específico não vem no payload de retorno.
+  function fallbackQuote(symbol: string) {
+    const meta = DEFAULT_STOCK_METADATA[symbol];
+    if (!meta) return null;
+    return {
+      symbol,
+      shortName: symbol,
+      longName: meta.name,
+      currency: 'BRL',
+      regularMarketPrice: meta.price,
+      regularMarketDayHigh: meta.price,
+      regularMarketDayLow: meta.price,
+      regularMarketDayRange: `${meta.price.toFixed(2)} - ${meta.price.toFixed(2)}`,
+      regularMarketChange: meta.price * (meta.changePercent / 100),
+      regularMarketChangePercent: meta.changePercent,
+      regularMarketTime: null,
+      marketCap: 5000000000,
+      regularMarketVolume: 120000,
+      regularMarketPreviousClose: meta.price / (1 + meta.changePercent / 100),
+      regularMarketOpen: meta.price,
+      logourl: meta.logo,
+      status: 'offline'
+    };
+  }
+
   try {
-    const responseLogs: any[] = [];
-    const results: any[] = [];
-    console.log("[BRAPI FETCH LOG] Starting sequential fetch of", symbols.length, "symbols...");
-    for (const symbol of symbols) {
-      try {
-        const url = `https://brapi.dev/api/quote/${encodeURIComponent(symbol)}`;
-        const res = await fetch(url, {
-          signal: AbortSignal.timeout(3000),
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        console.log(`[BRAPI FETCH LOG] ${symbol} Status:`, res.status, res.statusText);
-        responseLogs.push({ symbol, status: res.status, statusText: res.statusText });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.results?.[0]) {
-            results.push(data.results[0]);
-          }
-        } else {
-          const errText = await res.text();
-          console.error(`[BRAPI FETCH LOG] ${symbol} Error body:`, errText);
-          const meta = DEFAULT_STOCK_METADATA[symbol];
-          if (meta) {
-            results.push({
-              symbol: symbol,
-              shortName: symbol,
-              longName: meta.name,
-              currency: 'BRL',
-              regularMarketPrice: meta.price,
-              regularMarketDayHigh: meta.price,
-              regularMarketDayLow: meta.price,
-              regularMarketDayRange: `${meta.price.toFixed(2)} - ${meta.price.toFixed(2)}`,
-              regularMarketChange: meta.price * (meta.changePercent / 100),
-              regularMarketChangePercent: meta.changePercent,
-              regularMarketTime: null,
-              marketCap: 5000000000,
-              regularMarketVolume: 120000,
-              regularMarketPreviousClose: meta.price / (1 + meta.changePercent / 100),
-              regularMarketOpen: meta.price,
-              logourl: meta.logo,
-              status: 'offline'
-            });
-          }
-        }
-      } catch (err: any) {
-        console.error(`[BRAPI FETCH LOG] ${symbol} catch error:`, err);
-        responseLogs.push({ symbol, error: err.message || err.toString() });
-        const meta = DEFAULT_STOCK_METADATA[symbol];
-        if (meta) {
-          results.push({
-            symbol: symbol,
-            shortName: symbol,
-            longName: meta.name,
-            currency: 'BRL',
-            regularMarketPrice: meta.price,
-            regularMarketDayHigh: meta.price,
-            regularMarketDayLow: meta.price,
-            regularMarketDayRange: `${meta.price.toFixed(2)} - ${meta.price.toFixed(2)}`,
-            regularMarketChange: meta.price * (meta.changePercent / 100),
-            regularMarketChangePercent: meta.changePercent,
-            regularMarketTime: new Date().toISOString(),
-            marketCap: 5000000000,
-            regularMarketVolume: 120000,
-            regularMarketPreviousClose: meta.price / (1 + meta.changePercent / 100),
-            regularMarketOpen: meta.price,
-            logourl: meta.logo,
-            status: 'offline'
-          });
-        }
+    // Lote único (18 símbolos separados por vírgula = 1 requisição à BRAPI,
+    // não 18) — corrige o esgotamento da cota mensal gratuita (1.000 req/30d)
+    // descoberto em 07/12/2026: o fetch sequencial antigo consumia 1
+    // requisição POR SÍMBOLO a cada carregamento da página, esgotando a
+    // cota em poucos dias de tráfego normal e derrubando 14 dos 18
+    // símbolos para o fallback estático (inclusive ^BVSP, com o preço
+    // hardcoded `176453` aparecendo como se fosse dado real).
+    console.log("[BRAPI FETCH LOG] Fetching batch of", symbols.length, "symbols in 1 request...");
+    let results: any[] = [];
+    try {
+      const url = `https://brapi.dev/api/quote/${symbols.map(encodeURIComponent).join(',')}`;
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(8000),
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      console.log("[BRAPI FETCH LOG] Batch status:", res.status, res.statusText);
+      if (res.ok) {
+        const data = await res.json();
+        const bySymbol = new Map((data?.results ?? []).map((r: any) => [r.symbol, r]));
+        results = symbols.map((s) => bySymbol.get(s) ?? fallbackQuote(s)).filter(Boolean);
+      } else {
+        const errText = await res.text();
+        console.error("[BRAPI FETCH LOG] Batch error body:", errText);
+        results = symbols.map(fallbackQuote).filter(Boolean);
       }
-      await new Promise(resolve => setTimeout(resolve, 50));
+    } catch (err: any) {
+      console.error("[BRAPI FETCH LOG] Batch catch error:", err);
+      results = symbols.map(fallbackQuote).filter(Boolean);
     }
-    console.log("[BRAPI FETCH LOG] Finished fetching. Total successful stocks:", results.length);
+    console.log("[BRAPI FETCH LOG] Finished. Total stocks:", results.length);
     const brapiPromise = Promise.resolve(results);
 
     const coinGeckoPromise = fetch(
