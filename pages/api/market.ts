@@ -363,12 +363,34 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Converte VIX num score contínuo 0-100 (estilo CNN) para alimentar o
     // ponteiro do gauge — não só a zona categórica. Mapeamento linear por
-    // trecho, com âncoras ajustadas para bater com os 2 pares reais
-    // VIX↔CNN verificados por pesquisa (não apenas estimativa teórica):
+    // trecho, com âncoras calibradas em 2 pares reais VIX↔CNN:
     //   - VIX 18,84 → CNN 67 em 24/04/2026 (ponto central, mais confiável)
     //   - VIX 35,89 → CNN 10 em 20/11/2026 (score aproximado: 13)
     // Extremos (VIX 5 e 45) são teóricos/não verificados com data exata,
     // mantidos como limites plausíveis de faixa histórica do indicador.
+    //
+    // LIMITAÇÃO CONHECIDA (investigada em 07/12/2026, ver backlog_tecnico):
+    // este score é um proxy de volatilidade implícita, NÃO uma réplica do
+    // CNN Fear & Greed Index (que combina 7 fatores: momentum de preço,
+    // amplitude, força de preço, put/call, crédito high-yield, VIX e
+    // demanda por safe haven). Testado contra 7 datas reais de 2026 com
+    // leitura documentada do CNN: erro médio absoluto de ~24 pontos.
+    // Duas tentativas de reduzir esse erro foram simuladas com dados reais
+    // e descartadas por não melhorarem o resultado:
+    //   1. VIX + momentum de preço (S&P vs médias móveis 50/125d) — nos
+    //      dias de maior divergência (out/2026), preço e VIX concordavam
+    //      entre si e discordavam do CNN real, então momentum não ajuda.
+    //   2. VIX + spread de crédito high-yield (FRED BAMLH0A0HYM2 menos
+    //      BAMLC0A0CM) — direção do sinal correta e adiantada (capturou o
+    //      estresse de crédito de "AI debt fears" de out/2026 antes do
+    //      VIX reagir), mas a normalização min-max testada (range de 1
+    //      ano) piorou o MAE em todos os pesos testados (0,1 a 0,5) por
+    //      amortecer os picos de pânico de novembro. Não descarta o
+    //      componente em definitivo — só a normalização ingênua testada.
+    // Decisão do usuário em 07/12/2026: não perseguir mais proxies
+    // caseiros; manter VIX puro e deixar a limitação explícita na UI
+    // (ver texto do rodapé em FearGreedCard.tsx) em vez de aparentar
+    // precisão que os dados não sustentam.
     function vixToScore(vix: number | null): number | null {
       if (vix === null) return null;
       const anchors: [number, number][] = [

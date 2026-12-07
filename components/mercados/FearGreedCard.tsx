@@ -153,7 +153,7 @@ export default function FearGreedCard({ data }: FearGreedCardProps) {
       </div>
 
       <div className="text-[8px] text-[#6a8db0] dark:text-slate-500 mt-2.5 px-0.5 leading-snug">
-        Estágios inspirados na escala do CNN Fear &amp; Greed Index, derivados da volatilidade implícita (VIX) e calibrados contra leituras reais do índice. Brasil medido pelo S&amp;P/B3 Ibovespa VIX oficial, calculado sobre opções do Ibovespa.
+        Proxy de volatilidade implícita (VIX), com nomenclatura de estágios inspirada no CNN Fear &amp; Greed Index — não é uma réplica do índice oficial, que combina 7 fatores (momentum, amplitude, put/call, crédito, etc.). Pode divergir da leitura real em dias de estresse concentrado fora do mercado de opções. Brasil medido pelo S&amp;P/B3 Ibovespa VIX oficial, calculado sobre opções do Ibovespa.
       </div>
     </div>
   );
