@@ -150,7 +150,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // carregamento de página, já que a cota mensal gratuita da BRAPI
   // (1.000 req/30d) é consumida mesmo com o batch de símbolos em 1
   // requisição só (ver fix de 07/12/2026 abaixo).
-  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
+  //
+  // TTL de 15min (não os 2min originais do fix de 07/12/2026): o valor
+  // anterior não garantia ficar dentro da cota em qualquer cenário de
+  // tráfego — no pior caso teórico (acesso contínuo 24h/dia), 2min geram
+  // um teto de ~21.600 req/mês, 21x acima do limite de 1.000. Com 15min,
+  // o teto teórico cai para ~2.880 req/mês — ainda acima do limite, mas
+  // dá margem confortável sobre o tráfego real esperado deste portal
+  // (painel informativo pessoal, não plataforma de alto tráfego nem de
+  // trading que exija atualização ao segundo). Decisão em 08/12/2026:
+  // priorizar manter cotações razoavelmente frescas sobre o mínimo
+  // matemático (~45min) que garantiria o limite até no pior caso teórico.
+  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
 
   const token = process.env.BRAPI_TOKEN;
   const symbols = [
