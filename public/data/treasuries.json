@@ -1,7 +1,7 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-08T04:41:56.392Z",
-  "asOf": "2026-12-07",
+  "last_updated": "2026-12-08T11:11:28.304Z",
+  "asOf": "2026-12-08",
   "items": [
     {
       "series_id": "DGS1MO",
