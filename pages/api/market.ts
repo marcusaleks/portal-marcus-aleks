@@ -38,6 +38,36 @@ async function fetchYahooIndex(symbol: string, defaultPrice: number, defaultChan
   }
 }
 
+// Busca histórico de ~3 meses e calcula um score de momentum (0-100,
+// mesma escala do vixToScore) a partir da distância do preço atual à
+// média móvel de 50 pregões. Usado SÓ para o Brasil (ver comentário em
+// vixToScore sobre a decisão de 10/12/2026): o VIX_BR (^BVSPVIX) tem
+// histórico curto demais no Yahoo Finance (só 5 dias, índice lançado em
+// 2024) para qualquer tentativa de MM125, mas o Ibovespa em si tem
+// histórico de sobra — por isso MM50 sozinha, não MM50+MM125 como seria
+// o ideal.
+async function fetchYahooMomentumScore(symbol: string): Promise<number | null> {
+  try {
+    const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d`, {
+      headers: YAHOO_HEADERS,
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const closes: (number | null)[] = data?.chart?.result?.[0]?.indicators?.quote?.[0]?.close ?? [];
+    const valid = closes.filter((c): c is number => c !== null && c !== undefined);
+    if (valid.length < 40) return null; // MM50 pouco confiável com menos de ~40 pregões
+    const price = valid[valid.length - 1];
+    const window = valid.slice(-50);
+    const mm50 = window.reduce((a, b) => a + b, 0) / window.length;
+    const dist = (price - mm50) / mm50;
+    const clamped = Math.max(-0.10, Math.min(0.10, dist));
+    return Math.round(((clamped + 0.10) / 0.20) * 100);
+  } catch {
+    return null;
+  }
+}
+
 async function fetchYahooCurrency(symbol: string, defaultBid: number, defaultChange: number) {
   try {
     const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=5d&interval=1d`, {
@@ -302,9 +332,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       fetchYahooIndex('^VIX', 18.5, 0.0).then(data => ({ key: 'VIX_US', ...data })),
       fetchYahooIndex('^BVSPVIX', 20.0, 0.0).then(data => ({ key: 'VXEWZ_BR', ...data }))
     ]);
+    const ibovMomentumPromise = fetchYahooMomentumScore('^BVSP');
 
     // Resolve all promises
-    const [stocks, globalIndices, currencyResults, geckoData, ibovIntraday, metalsResults, lseUsdResults, fearGreedResults] = await Promise.all([
+    const [stocks, globalIndices, currencyResults, geckoData, ibovIntraday, metalsResults, lseUsdResults, fearGreedResults, ibovMomentumScore] = await Promise.all([
       brapiPromise,
       yahooPromise,
       currencyPromise,
@@ -312,7 +343,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       ibovIntradayPromise,
       metalsPromise,
       lseUsdPromise,
-      fearGreedPromise
+      fearGreedPromise,
+      ibovMomentumPromise
     ]);
 
     // Build consolidated globalIndices map
@@ -416,9 +448,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return null;
     }
 
+    // Combina VIX_BR + momentum de preço do Ibovespa (50/50) SÓ para o
+    // Brasil. Decisão de 10/12/2026: usuário observou o Ibovespa em queda
+    // de ~9% vs. MM50 (correção real e sustentada) enquanto o VIX_BR
+    // sozinho ainda classificava "Neutral" — o indicador puramente de
+    // volatilidade não vê direção/magnitude de movimento de preço.
+    // Testado numericamente antes de aplicar: (a) cenário de queda real
+    // (10/12/2026, Ibovespa -9% vs MM50): score so-VIX 55 "Neutral" →
+    // combinado 30 "Fear"; (b) cenário simétrico de alta forte (05/10/2026,
+    // Ibovespa +15,3% vs MM50, maior do ano): combinado puxa para
+    // "Greed"/"Extreme Greed" mesmo supondo VIX moderado — não há viés
+    // unilateral para só capturar quedas. Diferente da tentativa de
+    // momentum já testada e descartada para os EUA em 07/12/2026 (ver
+    // comentário em vixToScore): lá, preço e VIX já concordavam entre si
+    // e discordavam do CNN por outro fator (crédito) — aqui é o VIX_BR
+    // sozinho que diverge do preço, cenário onde momentum ajuda por
+    // construção. EUA mantido só-VIX (sem mudança) por não ter essa
+    // divergência observada e já ter sido testado sem ganho.
     const fearGreedMap = fearGreedResults.reduce((acc: any, cur: any) => {
       const vix = cur.status === 'offline' ? null : cur.price;
-      const score = vixToScore(vix);
+      const vixScore = vixToScore(vix);
+      let score = vixScore;
+      if (cur.key === 'VXEWZ_BR' && vixScore !== null && ibovMomentumScore !== null) {
+        score = Math.round(0.5 * vixScore + 0.5 * ibovMomentumScore);
+      }
       acc[cur.key] = {
         vix,
         stage: classifyScore(score),
