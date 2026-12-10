@@ -1,25 +1,25 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-09T11:54:27.615Z",
-  "asOf": "2026-12-09",
+  "last_updated": "2026-12-10T05:59:43.961Z",
+  "asOf": "2026-12-10",
   "items": [
     {
       "series_id": "DGS1MO",
       "label": "T-Bill 1 mês",
-      "taxa": 4.28,
-      "taxa_str": "4.28",
+      "taxa": 4.29,
+      "taxa_str": "4.29",
       "taxa_anterior": 4.28,
-      "var_pb": 0,
-      "data_obs": "2026-12-07"
+      "var_pb": 1,
+      "data_obs": "2026-12-08"
     },
     {
       "series_id": "DGS2",
       "label": "T-Note 2 anos",
-      "taxa": 4.79,
-      "taxa_str": "4.79",
+      "taxa": 4.83,
+      "taxa_str": "4.83",
       "taxa_anterior": 4.79,
-      "var_pb": 0,
-      "data_obs": "2026-12-07"
+      "var_pb": 4,
+      "data_obs": "2026-12-08"
     },
     {
       "series_id": "DGS10",
@@ -28,37 +28,37 @@
       "taxa_str": "5.01",
       "taxa_anterior": 5.01,
       "var_pb": 0,
-      "data_obs": "2026-12-07"
+      "data_obs": "2026-12-08"
     },
     {
       "series_id": "DGS30",
       "label": "T-Bond 30 anos",
-      "taxa": 5.37,
-      "taxa_str": "5.37",
+      "taxa": 5.38,
+      "taxa_str": "5.38",
       "taxa_anterior": 5.37,
-      "var_pb": 0,
-      "data_obs": "2026-12-07"
+      "var_pb": 1,
+      "data_obs": "2026-12-08"
     },
     {
       "series_id": "T5YIE",
       "label": "Breakeven 5 anos (TIPS)",
-      "taxa": 2.13,
-      "taxa_str": "2.13",
-      "taxa_anterior": 2.11,
-      "var_pb": 2,
-      "data_obs": "2026-12-08"
+      "taxa": 2.14,
+      "taxa_str": "2.14",
+      "taxa_anterior": 2.13,
+      "var_pb": 1,
+      "data_obs": "2026-12-09"
     },
     {
       "series_id": "T10YIE",
       "label": "Breakeven 10 anos (TIPS)",
-      "taxa": 2.13,
-      "taxa_str": "2.13",
-      "taxa_anterior": 2.12,
-      "var_pb": 1,
-      "data_obs": "2026-12-08"
+      "taxa": 2.11,
+      "taxa_str": "2.11",
+      "taxa_anterior": 2.13,
+      "var_pb": -2,
+      "data_obs": "2026-12-09"
     }
   ],
-  "spread_10a_2a_pb": 22,
+  "spread_10a_2a_pb": 18,
   "inflation": [
     {
       "series_id": "CPIAUCSL",
