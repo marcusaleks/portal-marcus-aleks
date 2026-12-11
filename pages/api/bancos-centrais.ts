@@ -1,13 +1,14 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { fetchFaixaFedFunds } from '../../lib/fedFundsTarget';
+import { fetchTaxasBis, statusPorIdade, type StatusTaxa } from '../../lib/bancosCentrais';
 
 type BancoCentralItem = {
   pais: string;
   banco: string;
   taxa_str: string | null;  // ex: "4,25%–4,50%" ou "2,00%" ou "--"
   data: string | null;      // ISO da observação
-  tipo: 'oficial_diaria' | 'proxy_mensal';
-  status: 'live' | 'offline';
+  tipo: 'oficial_diaria';
+  status: StatusTaxa;       // 'desatualizado': observação mais antiga que IDADE_MAXIMA_DIAS
 };
 
 type Payload = {
@@ -15,15 +16,14 @@ type Payload = {
   bancos: BancoCentralItem[];
 };
 
-const FRED_API_KEY = process.env.FRED_API_KEY;
-
-function obsUrl(seriesId: string): string {
-  return `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${FRED_API_KEY}&file_type=json&sort_order=desc&limit=1`;
+function obsUrl(seriesId: string, apiKey: string): string {
+  return `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${apiKey}&file_type=json&sort_order=desc&limit=1`;
 }
 
-async function fetchLatest(seriesId: string): Promise<{ data: string; valor: number } | null> {
+async function fetchLatest(seriesId: string, apiKey: string | undefined): Promise<{ data: string; valor: number } | null> {
   try {
-    const r = await fetch(obsUrl(seriesId), { signal: AbortSignal.timeout(4000) });
+    if (!apiKey) throw new Error('FRED_API_KEY não configurada');
+    const r = await fetch(obsUrl(seriesId, apiKey), { signal: AbortSignal.timeout(4000) });
     if (!r.ok) throw new Error(`FRED HTTP ${r.status}`);
     const json = await r.json();
     const entry = json?.observations?.[0];
@@ -86,70 +86,33 @@ async function fetchBoeBankRate(): Promise<{ data: string; valor: number } | nul
 export default async function handler(_req: NextApiRequest, res: NextApiResponse<Payload>) {
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
 
-  const fetched_at = new Date().toISOString();
+  const agora = new Date();
+  const fetched_at = agora.toISOString();
+  // Só o BCE depende da chave da FRED; Fed (via NY Fed), BoE e BIS respondem sem ela.
+  const fredKey = process.env.FRED_API_KEY;
 
-  if (!FRED_API_KEY) {
-    return res.status(200).json({
-      fetched_at,
-      bancos: [
-        { pais: 'EUA', banco: 'Federal Reserve', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
-        { pais: 'Zona do Euro', banco: 'BCE', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
-        { pais: 'Reino Unido', banco: 'Bank of England', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
-        { pais: 'Japão', banco: 'Bank of Japan', taxa_str: null, data: null, tipo: 'proxy_mensal', status: 'offline' },
-        { pais: 'China', banco: 'PBoC', taxa_str: null, data: null, tipo: 'proxy_mensal', status: 'offline' },
-      ],
-    });
-  }
-
-  const [fed, ecb, boe, boj, pboc] = await Promise.all([
-    fetchFaixaFedFunds(FRED_API_KEY).catch(() => null),
-    fetchLatest('ECBDFR'),
+  const [fed, ecb, boe, bis] = await Promise.all([
+    fetchFaixaFedFunds(fredKey).catch(() => null),
+    fetchLatest('ECBDFR', fredKey),
     fetchBoeBankRate(),
-    fetchLatest('IRSTCB01JPM156N'),
-    fetchLatest('IRSTCB01CNM156N'),
+    fetchTaxasBis(),
   ]);
 
+  const item = (pais: string, banco: string, taxa_str: string | null, data: string | null): BancoCentralItem => ({
+    pais,
+    banco,
+    taxa_str,
+    data,
+    tipo: 'oficial_diaria',
+    status: taxa_str ? statusPorIdade(data, agora) : 'offline',
+  });
+
   const bancos: BancoCentralItem[] = [
-    {
-      pais: 'EUA',
-      banco: 'Federal Reserve',
-      taxa_str: fed ? `${fmtPct(fed.inferior)}–${fmtPct(fed.superior)}` : null,
-      data: fed?.data ?? null,
-      tipo: 'oficial_diaria',
-      status: fed ? 'live' : 'offline',
-    },
-    {
-      pais: 'Zona do Euro',
-      banco: 'BCE (depósito)',
-      taxa_str: ecb ? fmtPct(ecb.valor) : null,
-      data: ecb?.data ?? null,
-      tipo: 'oficial_diaria',
-      status: ecb ? 'live' : 'offline',
-    },
-    {
-      pais: 'Reino Unido',
-      banco: 'Bank of England',
-      taxa_str: boe ? fmtPct(boe.valor) : null,
-      data: boe?.data ?? null,
-      tipo: 'oficial_diaria',
-      status: boe ? 'live' : 'offline',
-    },
-    {
-      pais: 'Japão',
-      banco: 'Bank of Japan',
-      taxa_str: boj ? fmtPct(boj.valor) : null,
-      data: boj?.data ?? null,
-      tipo: 'proxy_mensal',
-      status: boj ? 'live' : 'offline',
-    },
-    {
-      pais: 'China',
-      banco: 'PBoC',
-      taxa_str: pboc ? fmtPct(pboc.valor) : null,
-      data: pboc?.data ?? null,
-      tipo: 'proxy_mensal',
-      status: pboc ? 'live' : 'offline',
-    },
+    item('EUA', 'Federal Reserve', fed ? `${fmtPct(fed.inferior)}–${fmtPct(fed.superior)}` : null, fed?.data ?? null),
+    item('Zona do Euro', 'BCE (depósito)', ecb ? fmtPct(ecb.valor) : null, ecb?.data ?? null),
+    item('Reino Unido', 'Bank of England', boe ? fmtPct(boe.valor) : null, boe?.data ?? null),
+    item('Japão', 'Bank of Japan', bis.JP ? fmtPct(bis.JP.valor) : null, bis.JP?.data ?? null),
+    item('China', 'PBoC (LPR 1 ano)', bis.CN ? fmtPct(bis.CN.valor) : null, bis.CN?.data ?? null),
   ];
 
   return res.status(200).json({ fetched_at, bancos });

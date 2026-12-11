@@ -6,6 +6,15 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [Não lançado]
+
+### Fixed
+
+- **Bancos Centrais: taxas do Japão e da China voltam a ser atuais.** As séries mensais da OCDE na FRED (`IRSTCB01JPM156N`, `IRSTCB01CNM156N`) pararam em jan/2024 e o card exibia taxas de 2023 como "live". As duas passam a vir da base `WS_CBPOL` do BIS (diária, pública, sem chave); para a China, a série do BIS é a LPR de 1 ano, exibida como "PBoC (LPR 1 ano)". O selo "proxy" foi removido.
+- **Bancos Centrais: selo de dado desatualizado.** Em todos os bancos da tabela, observação com mais de 10 dias corridos passa a ter status `desatualizado` em vez de `live`. Fed, BoE e BIS não dependem mais da `FRED_API_KEY`; só o BCE.
+
+---
+
 ## [1.5.0] — 2026-07-22
 
 ### Changed
