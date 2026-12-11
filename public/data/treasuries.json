@@ -1,0 +1,78 @@
+{
+  "source": "https://fred.stlouisfed.org/ (FRED API)",
+  "last_updated": "2026-12-11T15:38:53.661Z",
+  "asOf": "2026-12-11",
+  "items": [
+    {
+      "series_id": "DGS1MO",
+      "label": "T-Bill 1 mês",
+      "taxa": 4.3,
+      "taxa_str": "4.30",
+      "taxa_anterior": 4.29,
+      "var_pb": 1,
+      "data_obs": "2026-12-09"
+    },
+    {
+      "series_id": "DGS2",
+      "label": "T-Note 2 anos",
+      "taxa": 4.78,
+      "taxa_str": "4.78",
+      "taxa_anterior": 4.83,
+      "var_pb": -5,
+      "data_obs": "2026-12-09"
+    },
+    {
+      "series_id": "DGS10",
+      "label": "T-Note 10 anos",
+      "taxa": 4.92,
+      "taxa_str": "4.92",
+      "taxa_anterior": 5.01,
+      "var_pb": -9,
+      "data_obs": "2026-12-09"
+    },
+    {
+      "series_id": "DGS30",
+      "label": "T-Bond 30 anos",
+      "taxa": 5.31,
+      "taxa_str": "5.31",
+      "taxa_anterior": 5.38,
+      "var_pb": -7,
+      "data_obs": "2026-12-09"
+    },
+    {
+      "series_id": "T5YIE",
+      "label": "Breakeven 5 anos (TIPS)",
+      "taxa": 2.14,
+      "taxa_str": "2.14",
+      "taxa_anterior": 2.14,
+      "var_pb": 0,
+      "data_obs": "2026-12-10"
+    },
+    {
+      "series_id": "T10YIE",
+      "label": "Breakeven 10 anos (TIPS)",
+      "taxa": 2.13,
+      "taxa_str": "2.13",
+      "taxa_anterior": 2.11,
+      "var_pb": 2,
+      "data_obs": "2026-12-10"
+    }
+  ],
+  "spread_10a_2a_pb": 14,
+  "inflation": [
+    {
+      "series_id": "CPIAUCSL",
+      "label": "CPI 12m (realizado)",
+      "valor": 3.73251,
+      "valor_str": "3.73",
+      "data_obs": "2026-11-01"
+    },
+    {
+      "series_id": "MICH",
+      "label": "Expectativa CPI 12m (Michigan)",
+      "valor": 4.7,
+      "valor_str": "4.70",
+      "data_obs": "2026-10-01"
+    }
+  ]
+}

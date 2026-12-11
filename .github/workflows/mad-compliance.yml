@@ -1,0 +1,170 @@
+name: MAD Compliance
+
+on:
+  pull_request:
+    branches: [main, staging, dev]
+  push:
+    branches: [main, staging, dev]
+
+jobs:
+  commitlint:
+    name: Commitlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts
+      - name: Valida mensagens de commit (Adendo 01 §A)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            TO="${{ github.event.pull_request.head.sha }}"
+            # Commits que já estão na main estão em produção e não podem ser
+            # reescritos; validá-los de novo só trava PRs de sincronização
+            # (ex.: main -> staging). Valida só o que o PR traz de novo.
+            FROM=$(git merge-base origin/main "$TO")
+          else
+            FROM="${{ github.event.before }}"
+            TO="${{ github.event.after }}"
+            if [ "$FROM" = "0000000000000000000000000000000000000000" ]; then
+              FROM="HEAD~1"
+            fi
+          fi
+          if [ "$FROM" = "$TO" ]; then
+            echo "Nenhum commit novo a validar (todos já estão na main)."
+          else
+            echo "Validando commits em $FROM..$TO"
+            npx commitlint --from="$FROM" --to="$TO" --verbose
+          fi
+          # O título do PR vira a mensagem do commit no squash e precisa
+          # seguir o mesmo padrão.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "Validando o título do PR"
+            printf '%s\n' "$PR_TITLE" | npx commitlint --verbose
+          fi
+
+  pr-template:
+    name: Verificação PR Template
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Valida presença de .github/pull_request_template.md (Lei §7)
+        run: |
+          if [ ! -f ".github/pull_request_template.md" ]; then
+            echo "ERRO: .github/pull_request_template.md ausente (Lei §7)"
+            exit 1
+          fi
+          echo "✓ pull_request_template.md presente"
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+
+  mad-project:
+    name: Verificação .mad-project
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Valida presença e campos obrigatórios
+        run: |
+          if [ ! -f ".mad-project" ]; then
+            echo "ERRO: .mad-project ausente — pipeline bloqueado (Lei 10.1)"
+            exit 1
+          fi
+          for field in project stack team_lead next_review auth_persistence; do
+            if ! grep -q "\"$field\"" .mad-project; then
+              echo "ERRO: campo '$field' ausente no .mad-project"
+              exit 1
+            fi
+          done
+          echo "✓ .mad-project válido"
+
+  secrets-scan:
+    name: Scan de Secrets (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Instala Gitleaks CLI
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz \
+            | tar -xzf - gitleaks
+          sudo mv gitleaks /usr/local/bin/gitleaks
+      - name: Executa Gitleaks
+        run: |
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          gitleaks detect --source=. --config=.gitleaks.toml --redact --exit-code=1 \
+            --log-opts="${BASE}..${HEAD}"
+          echo "✓ Nenhum secret detectado"
+
+  audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm audit --audit-level=high
+
+  compliance-visual:
+    name: Conformidade Visual MAD
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica favicon.png em public/
+        run: |
+          if [ ! -f "public/favicon.png" ]; then
+            echo "ERRO: public/favicon.png ausente (Lei 2.1)"
+            exit 1
+          fi
+          echo "✓ favicon.png presente"
+      - name: Verifica apple-touch-icon.png em public/
+        run: |
+          if [ ! -f "public/apple-touch-icon.png" ]; then
+            echo "ERRO: public/apple-touch-icon.png ausente (Lei 2.1)"
+            exit 1
+          fi
+          echo "✓ apple-touch-icon.png presente"
+      - name: Verifica SVG master em src/assets/
+        run: |
+          if [ ! -f "src/assets/mad-logo.svg" ]; then
+            echo "ERRO: src/assets/mad-logo.svg ausente (Lei 2.1)"
+            exit 1
+          fi
+          echo "✓ mad-logo.svg presente"
+      - name: Verifica MadSignature nas páginas
+        run: |
+          for page in pages/index.tsx pages/login.tsx pages/dashboard-intel.tsx pages/osint_hub.tsx; do
+            if ! grep -q "MadSignature" "$page"; then
+              echo "ERRO: MadSignature ausente em $page (Lei 2.2)"
+              exit 1
+            fi
+          done
+          echo "✓ MadSignature presente em todas as páginas"
+      - name: Verifica lockfile
+        run: |
+          if [ ! -f "package-lock.json" ] && [ ! -f "yarn.lock" ]; then
+            echo "ERRO: lockfile ausente (Regra #15)"
+            exit 1
+          fi
+          echo "✓ lockfile presente"

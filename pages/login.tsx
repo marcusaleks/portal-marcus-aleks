@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Shield, Lock, ArrowRight, Activity, AlertCircle, Fingerprint, Eye, EyeOff, X } from 'lucide-react';
+import { Lock, ArrowRight, Activity, AlertCircle, Fingerprint, Eye, EyeOff, X } from 'lucide-react';
 import MadSignature from '../components/MadSignature';
 
 export default function Login() {
@@ -12,12 +12,14 @@ export default function Login() {
   const router = useRouter();
 
   useEffect(() => {
-    fetch('/api/session').then(r => r.json()).then(d => { if (d.valid) router.push('/dashboard-intel'); });
+    const from = (router.query.from as string) || '/dashboard-intel';
+    fetch('/api/session').then(r => r.json()).then(d => { if (d.valid) router.push(from); });
   }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    const from = (router.query.from as string) || '/dashboard-intel';
     try {
       const res = await fetch('/api/login', {
         method: 'POST',
@@ -25,7 +27,7 @@ export default function Login() {
         body: JSON.stringify({ key: key.trim() })
       });
       if (res.ok) {
-        router.push('/dashboard-intel');
+        router.push(from);
       } else { throw new Error(); }
     } catch (err) { setError(true); setLoading(false); setTimeout(() => setError(false), 3000); }
   };
@@ -57,7 +59,6 @@ export default function Login() {
           <div className="text-center pt-4"><Link href="/" className="text-[14px] font-black text-slate-700 hover:text-blue-500 uppercase tracking-widest inline-flex items-center gap-3"><X size={16} /> Cancelar</Link></div>
         </div>
       </div>
-      <footer className="fixed bottom-12 flex items-center gap-5 text-[14px] text-emerald-500 font-mono bg-emerald-500/5 px-10 py-5 rounded-full border border-emerald-500/10 backdrop-blur-xl">© 2026 - MARCUS ALEKS DEVELOPERS</footer>
       <MadSignature />
     </div>
   );
