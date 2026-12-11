@@ -10,6 +10,7 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Changed
 
+- **CI: o Commitlint de PRs valida só os commits que ainda não estão na `main`, mais o título do PR.** Commits já em produção não podem ser reescritos, e revalidá-los travava PRs de sincronização (o main → staging #271 falhou por dois commits antigos fora do padrão). O título do PR vira a mensagem do squash e não era validado — foi assim que um título de 107 caracteres entrou no #220.
 - **CI: o workflow `MAD Compliance` passa a rodar também em PRs e pushes para `dev`.** Antes só disparava para `main` e `staging`, então PRs para `dev` não tinham checks — e, com a `dev` protegida pelos mesmos checks obrigatórios da `main`, nenhum PR para ela conseguiria merge.
 
 ### Fixed
