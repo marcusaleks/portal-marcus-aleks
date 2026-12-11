@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { fetchFaixaFedFunds } from '../../lib/fedFundsTarget';
 
 type BancoCentralItem = {
   pais: string;
@@ -100,9 +101,8 @@ export default async function handler(_req: NextApiRequest, res: NextApiResponse
     });
   }
 
-  const [fedLower, fedUpper, ecb, boe, boj, pboc] = await Promise.all([
-    fetchLatest('DFEDTARL'),
-    fetchLatest('DFEDTARU'),
+  const [fed, ecb, boe, boj, pboc] = await Promise.all([
+    fetchFaixaFedFunds(FRED_API_KEY).catch(() => null),
     fetchLatest('ECBDFR'),
     fetchBoeBankRate(),
     fetchLatest('IRSTCB01JPM156N'),
@@ -113,10 +113,10 @@ export default async function handler(_req: NextApiRequest, res: NextApiResponse
     {
       pais: 'EUA',
       banco: 'Federal Reserve',
-      taxa_str: fedLower && fedUpper ? `${fmtPct(fedLower.valor)}–${fmtPct(fedUpper.valor)}` : null,
-      data: fedUpper?.data ?? null,
+      taxa_str: fed ? `${fmtPct(fed.inferior)}–${fmtPct(fed.superior)}` : null,
+      data: fed?.data ?? null,
       tipo: 'oficial_diaria',
-      status: fedLower && fedUpper ? 'live' : 'offline',
+      status: fed ? 'live' : 'offline',
     },
     {
       pais: 'Zona do Euro',
