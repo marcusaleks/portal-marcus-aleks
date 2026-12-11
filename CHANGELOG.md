@@ -8,6 +8,10 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Changed
+
+- **CI: o workflow `MAD Compliance` passa a rodar também em PRs e pushes para `dev`.** Antes só disparava para `main` e `staging`, então PRs para `dev` não tinham checks — e, com a `dev` protegida pelos mesmos checks obrigatórios da `main`, nenhum PR para ela conseguiria merge.
+
 ### Fixed
 
 - **Bancos Centrais: taxas do Japão e da China voltam a ser atuais.** As séries mensais da OCDE na FRED (`IRSTCB01JPM156N`, `IRSTCB01CNM156N`) pararam em jan/2024 e o card exibia taxas de 2023 como "live". As duas passam a vir da base `WS_CBPOL` do BIS (diária, pública, sem chave); para a China, a série do BIS é a LPR de 1 ano, exibida como "PBoC (LPR 1 ano)". O selo "proxy" foi removido.
