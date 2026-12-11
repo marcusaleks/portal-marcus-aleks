@@ -2,9 +2,9 @@ name: MAD Compliance
 
 on:
   pull_request:
-    branches: [main, staging]
+    branches: [main, staging, dev]
   push:
-    branches: [main, staging]
+    branches: [main, staging, dev]
 
 jobs:
   commitlint:
@@ -20,10 +20,15 @@ jobs:
           cache: 'npm'
       - run: npm ci --ignore-scripts
       - name: Valida mensagens de commit (Adendo 01 §A)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            FROM="${{ github.event.pull_request.base.sha }}"
             TO="${{ github.event.pull_request.head.sha }}"
+            # Commits que já estão na main estão em produção e não podem ser
+            # reescritos; validá-los de novo só trava PRs de sincronização
+            # (ex.: main -> staging). Valida só o que o PR traz de novo.
+            FROM=$(git merge-base origin/main "$TO")
           else
             FROM="${{ github.event.before }}"
             TO="${{ github.event.after }}"
@@ -31,8 +36,18 @@ jobs:
               FROM="HEAD~1"
             fi
           fi
-          echo "Validando commits em $FROM..$TO"
-          npx commitlint --from="$FROM" --to="$TO" --verbose
+          if [ "$FROM" = "$TO" ]; then
+            echo "Nenhum commit novo a validar (todos já estão na main)."
+          else
+            echo "Validando commits em $FROM..$TO"
+            npx commitlint --from="$FROM" --to="$TO" --verbose
+          fi
+          # O título do PR vira a mensagem do commit no squash e precisa
+          # seguir o mesmo padrão.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "Validando o título do PR"
+            printf '%s\n' "$PR_TITLE" | npx commitlint --verbose
+          fi
 
   pr-template:
     name: Verificação PR Template

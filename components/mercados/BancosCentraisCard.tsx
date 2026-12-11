@@ -3,8 +3,8 @@ type BancoCentralItem = {
   banco: string;
   taxa_str: string | null;
   data: string | null;
-  tipo: 'oficial_diaria' | 'proxy_mensal';
-  status: 'live' | 'offline';
+  tipo: 'oficial_diaria';
+  status: 'live' | 'desatualizado' | 'offline';
 };
 
 type BancosCentraisCardProps = {
@@ -16,9 +16,16 @@ const FALLBACK_BANCOS: BancoCentralItem[] = [
   { pais: 'EUA', banco: 'Federal Reserve', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
   { pais: 'Zona do Euro', banco: 'BCE (depósito)', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
   { pais: 'Reino Unido', banco: 'Bank of England', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
-  { pais: 'Japão', banco: 'Bank of Japan', taxa_str: null, data: null, tipo: 'proxy_mensal', status: 'offline' },
-  { pais: 'China', banco: 'PBoC', taxa_str: null, data: null, tipo: 'proxy_mensal', status: 'offline' },
+  { pais: 'Japão', banco: 'Bank of Japan', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
+  { pais: 'China', banco: 'PBoC (LPR 1 ano)', taxa_str: null, data: null, tipo: 'oficial_diaria', status: 'offline' },
 ];
+
+// "2026-12-08" → "08/12/2026"
+function fmtData(iso: string | null): string {
+  if (!iso) return 'data desconhecida';
+  const [a, m, d] = iso.split('-');
+  return `${d}/${m}/${a}`;
+}
 
 export default function BancosCentraisCard({ bancos, loading }: BancosCentraisCardProps) {
   const items = bancos ?? FALLBACK_BANCOS;
@@ -60,6 +67,10 @@ export default function BancosCentraisCard({ bancos, loading }: BancosCentraisCa
                   <span className="text-[#6a8db0] dark:text-slate-500 animate-pulse">...</span>
                 ) : item.status === 'offline' || !item.taxa_str ? (
                   <span className="text-amber-600 dark:text-amber-400" title="Indisponível">—</span>
+                ) : item.status === 'desatualizado' ? (
+                  <span className="text-[#6a8db0] dark:text-slate-500" title={`Desatualizado: última observação em ${fmtData(item.data)}`}>
+                    {item.taxa_str}
+                  </span>
                 ) : (
                   <span className="text-[#04101e] dark:text-slate-200">{item.taxa_str}</span>
                 )}
@@ -67,17 +78,17 @@ export default function BancosCentraisCard({ bancos, loading }: BancosCentraisCa
               <td className="py-2.5 text-right">
                 <span
                   className={`text-[8px] font-bold uppercase tracking-wider px-1 py-0.5 rounded ${
-                    item.tipo === 'proxy_mensal'
+                    item.status === 'desatualizado'
                       ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10'
                       : 'text-[#6a8db0] dark:text-slate-500'
                   }`}
                   title={
-                    item.tipo === 'proxy_mensal'
-                      ? 'Proxy mensal (OCDE) — não é a taxa-alvo oficial do banco central, atualização mensal com defasagem'
+                    item.status === 'desatualizado'
+                      ? `Série diária oficial, mas a última observação (${fmtData(item.data)}) é antiga demais`
                       : 'Série diária oficial'
                   }
                 >
-                  {item.tipo === 'proxy_mensal' ? 'proxy' : 'D0'}
+                  {item.status === 'desatualizado' ? 'desat.' : 'D0'}
                 </span>
               </td>
             </tr>
