@@ -6,6 +6,52 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.6.0] — 2026-12-11
+
+> **Registro de recuperação.** Entre a 1.5.0 (22/07/2026) e esta versão, as mudanças entraram direto na `main` sem release nem entrada neste CHANGELOG. Esta seção registra de uma vez tudo o que entrou nesse período, a partir dos PRs mergeados. As tags que faltam entre `v1.3.2` e esta versão não foram criadas retroativamente, porque não há como marcar com certeza onde cada versão começou; a partir da `v1.6.0`, tag e CHANGELOG andam juntos. O #267 entrou direto na `main` em 11/12/2026, sem registro, e fica registrado aqui.
+
+### Added
+
+- **Mercado americano e global** (#206): Treasuries (yields, breakeven TIPS, spread 10a-2a via FRED), Fed Funds com calendário FOMC, tabela de Bancos Centrais e card de Metais & Commodities (ouro, prata, cobre, WTI).
+- **Indicador de frescor** verde/vermelho em Treasuries e Curva DI (#214).
+- **CPI 12 meses e expectativa de inflação** (Univ. de Michigan), **watchlist UCITS LSE/USD** e **destaque de variações extremas** (≥ +3% / ≤ −5%) em todos os cards com variação % (#219).
+- **Card Medo & Ganância** com gauges para EUA e Brasil (#224), com nomenclatura e rótulos curvos (#234).
+- **Card de próximos feriados sem pregão** (B3, NYSE e LSE), em tabela cronológica única que agrupa feriados coincidentes (#235, #238, #239, #240).
+- **Calendários FOMC e COPOM de 2027** (#263).
+
+### Changed
+
+- **CI:** o Commitlint de PRs passa a validar só os commits que ainda não estão na `main`, mais o título do PR, que vira a mensagem do squash e antes escapava da validação (#272). Commits já em produção, como `fa30424` e o título longo do #220, travavam a sincronização da `staging`.
+- **CI:** o workflow `MAD Compliance` passa a rodar também em PRs e pushes para `dev` (#269), e o `update-market-data` faz merge completo da `main` em `data/automated` a cada execução (#99).
+- **Bancos Centrais:** sai o selo "proxy" de Japão e China, que passam a ser séries diárias (#268).
+- **Curva DI:** variação positiva em verde e negativa em vermelho, no padrão do restante do portal (#122).
+- **Carrossel B3:** AXIA6 substituída por AXIA3 (#135).
+- **Medo & Ganância:** documentada a limitação do card como proxy de VIX (#254).
+
+### Fixed
+
+- **Bancos Centrais — Japão e China** (#268): as séries mensais da OCDE na FRED (`IRSTCB01JPM156N`, `IRSTCB01CNM156N`) pararam em jan/2024 e o card mostrava taxas de 2023 como "live". Agora vêm da base `WS_CBPOL` do BIS (diária, pública, sem chave); para a China, a LPR de 1 ano, exibida como "PBoC (LPR 1 ano)".
+- **Bancos Centrais — dado desatualizado** (#268): em todos os bancos, observação com mais de 10 dias corridos passa a `desatualizado` em vez de `live`. Fed, BoE e BIS não dependem mais da `FRED_API_KEY`; só o BCE.
+- **Fed Funds** (#267, entrou direto na `main` sem registro): a faixa-alvo passa a ser consultada na FRED e na API oficial do NY Fed, valendo a observação mais recente; se uma fonte falhar, a outra responde. Corrige a FRED parada em 09/12/2026 sem a alta para 4,00%–4,25%.
+- **Medo & Ganância Brasil:** VIX Brasil oficial (`^BVSPVIX`) no lugar do `^VXEWZ` travado (#233), score combinado com momentum de preço do Ibovespa (#264), estágio e ponteiro divergentes, bandeiras e ordem BR/EUA (#248), destaque do país (#225).
+- **Cota da BRAPI:** busca em lote (#255) e cache de 15 min em `/api/market` (#258).
+- **SELIC Meta:** contorna o 304 persistente do BCB (#223) e fica resiliente a cache quebrado; Bank of England passa a usar a série diária real (#237).
+- **Variação %** em Bolsas Mundiais e Câmbio calculada pela própria série (#213).
+- **Curva DI:** `var_pb` zerava ao reprocessar o mesmo pregão (#102).
+- **Ibovespa:** valor de fallback sincronizado entre componentes (#164).
+- **UI:** animação de pulso do alerta não aparecia no Tailwind v4 (#220).
+
+### Security
+
+- **CVEs críticas no Next.js (RCE)** corrigidas três vezes (#162, #183, #204).
+- **CVE crítica de JS injection no Handlebars**, com sharp e source-map-js (#189).
+- **CVE crítica de command injection no cross-spawn** (#247).
+- **CVEs transitivas do exceljs** via overrides (#257).
+- **Advisories high** em brace-expansion, js-yaml, fast-uri, nanoid, next e postcss, via overrides incrementais (#98, #116, #119, #121).
+- **CSP:** `script-src 'unsafe-inline'` restaurado para destravar a hidratação (#208). Débito conhecido: migrar para nonce dinâmico.
+
+---
+
 ## [1.5.0] — 2026-07-22
 
 ### Changed
