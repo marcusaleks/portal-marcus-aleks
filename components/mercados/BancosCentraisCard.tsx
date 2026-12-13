@@ -56,7 +56,7 @@ export default function BancosCentraisCard({ bancos, loading }: BancosCentraisCa
         <tbody>
           {items.map((item, idx) => (
             <tr key={idx} className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
-              <td className="py-2.5 text-left text-[11px] text-[#294c72] dark:text-slate-400 font-bold">
+              <td className="py-2.5 text-left text-sm text-[#294c72] dark:text-slate-400 font-bold">
                 {item.banco}
                 <span className="block text-[11px] text-[#4a6a8e] dark:text-slate-400 font-medium normal-case">
                   {item.pais}

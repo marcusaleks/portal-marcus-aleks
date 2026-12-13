@@ -99,7 +99,7 @@ export default function NextTradingDayCard() {
                     {g.tipo}
                   </span>
                 </div>
-                <div className="text-[11px] font-bold text-[#04101e] dark:text-slate-200 leading-tight">
+                <div className="text-sm font-bold text-[#04101e] dark:text-slate-200 leading-tight">
                   {g.evento}
                 </div>
                 {obsComTexto.length > 0 && (
