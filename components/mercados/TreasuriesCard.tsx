@@ -23,6 +23,8 @@ type TreasuriesCardProps = {
   fedFundsStatus?: 'loading' | 'live' | 'offline';
   fedFundsFetchedAt?: string | null;
   nextFomc?: string;
+  /** false esconde o rodapé Fed Funds/FOMC (no layout em colunas ele fica em Juros básicos). */
+  mostrarFedFunds?: boolean;
 };
 
 const FALLBACK_ITEMS: TreasuryItem[] = [
@@ -47,7 +49,7 @@ function fmtVar(var_pb: number | null): string {
 }
 
 function fmtTaxa(taxa_str: string): string {
-  return taxa_str === '--' ? '--' : taxa_str + '%';
+  return taxa_str === '--' ? '--' : taxa_str.replace('.', ',') + '%';
 }
 
 function fmtAnterior(taxa_anterior: number | null): string {
@@ -65,6 +67,7 @@ export default function TreasuriesCard({
   fedFundsStatus = 'loading',
   fedFundsFetchedAt = null,
   nextFomc = '17/06/2026',
+  mostrarFedFunds = true,
 }: TreasuriesCardProps) {
   const fedFundsTimeLabel = fedFundsFetchedAt
     ? new Date(fedFundsFetchedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
@@ -84,18 +87,18 @@ export default function TreasuriesCard({
     : null;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-mono shadow-sm">
+    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-sans tabular-nums shadow-sm">
       <div className="flex items-center justify-between mb-3.5">
-        <span className="text-[10px] letter-spacing-[0.1em] uppercase text-[#6a8db0] dark:text-slate-400 flex items-center gap-1.5 font-bold">
+        <span className="text-[11px] uppercase text-[#4a6a8e] dark:text-slate-400 flex items-center gap-1.5 font-bold">
           <span className="inline-block w-2.5 h-[2px] bg-[#004ac6] dark:bg-blue-500 rounded-sm"></span>
           Treasuries · EUA
         </span>
         {asOfLabel && (
           <span
-            className={`text-[9px] font-bold uppercase tracking-wider ${
+            className={`text-[11px] font-bold uppercase tracking-wider ${
               freshness === 'stale'
-                ? 'text-red-500/90 dark:text-red-400/80'
-                : 'text-emerald-600/90 dark:text-emerald-400/80'
+                ? 'text-red-700/90 dark:text-red-400/80'
+                : 'text-emerald-700/90 dark:text-emerald-400/80'
             }`}
             title={
               freshness === 'stale'
@@ -111,16 +114,16 @@ export default function TreasuriesCard({
       <table className="w-full border-collapse table-fixed">
         <thead>
           <tr className="border-b border-[#004ac6]/12 dark:border-slate-800">
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 w-[35%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 w-[35%]">
               Título
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
               Ontem
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
               Hoje
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[21%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[21%]">
               Var.
             </th>
           </tr>
@@ -129,22 +132,22 @@ export default function TreasuriesCard({
           {items.map((item, idx) => {
             const varPb = item.var_pb;
             const varColor = varPb === null || varPb === 0
-              ? 'text-[#6a8db0] dark:text-slate-500'
+              ? 'text-[#4a6a8e] dark:text-slate-400'
               : varPb > 0
-                ? 'text-emerald-600 dark:text-emerald-500'
-                : 'text-red-600 dark:text-red-500';
+                ? 'text-emerald-700 dark:text-emerald-500'
+                : 'text-red-700 dark:text-red-500';
             return (
               <tr key={item.series_id ?? idx} className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
-                <td className="py-2.5 text-left text-[11px] text-[#294c72] dark:text-slate-400 font-bold">
+                <td className="py-2.5 text-left text-sm text-[#294c72] dark:text-slate-400 font-bold">
                   {item.label}
                 </td>
-                <td className="py-2.5 text-right text-xs text-[#6a8db0] dark:text-slate-500 font-medium">
+                <td className="py-2.5 text-right text-sm text-[#4a6a8e] dark:text-slate-400 font-medium">
                   {fmtAnterior(item.taxa_anterior)}
                 </td>
-                <td className="py-2.5 text-right text-xs text-[#04101e] dark:text-slate-200 font-bold">
+                <td className="py-2.5 text-right text-sm text-[#04101e] dark:text-slate-200 font-bold">
                   {fmtTaxa(item.taxa_str)}
                 </td>
-                <td className={`py-2.5 text-right text-xs font-bold ${varColor}`}>
+                <td className={`py-2.5 text-right text-sm font-bold ${varColor}`}>
                   {fmtVar(item.var_pb)}
                 </td>
               </tr>
@@ -156,17 +159,17 @@ export default function TreasuriesCard({
       {/* Spread 10a-2a */}
       <div className="flex items-center justify-between mt-2 px-1.5">
         <span
-          className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold select-none"
+          className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold select-none"
           title="DGS10 − DGS2. Negativo indica curva invertida, sinal historicamente associado a recessão."
         >
           Spread 10a–2a
         </span>
-        <span className={`text-[11px] font-bold ${
+        <span className={`text-sm font-bold ${
           spread10a2a === null || spread10a2a === 0
-            ? 'text-[#6a8db0] dark:text-slate-500'
+            ? 'text-[#4a6a8e] dark:text-slate-400'
             : spread10a2a > 0
-              ? 'text-emerald-600 dark:text-emerald-500'
-              : 'text-red-600 dark:text-red-500'
+              ? 'text-emerald-700 dark:text-emerald-500'
+              : 'text-red-700 dark:text-red-500'
         }`}>
           {fmtSpread(spread10a2a)}
         </span>
@@ -176,35 +179,36 @@ export default function TreasuriesCard({
       <div className="flex items-center justify-between mt-2 px-1.5">
         <div>
           <span
-            className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold select-none"
+            className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold select-none"
             title="CPI-U, variação acumulada 12 meses (BLS via FRED)"
           >
             CPI 12m
           </span>
-          <span className="block text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="block text-sm font-bold text-[#294c72] dark:text-slate-300">
             {fmtInflation(cpiRealizado?.valor_str ?? '--')}
           </span>
         </div>
         <div className="text-right">
           <span
-            className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold select-none"
+            className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold select-none"
             title="Expectativa de inflação para os próximos 12 meses — pesquisa de consumidores da University of Michigan"
           >
             Expectativa 12m
           </span>
-          <span className="block text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="block text-sm font-bold text-[#294c72] dark:text-slate-300">
             {fmtInflation(cpiEsperado?.valor_str ?? '--')}
           </span>
         </div>
       </div>
 
+      {mostrarFedFunds && (<>
       {/* Divider */}
       <div className="border-t border-[#004ac6]/12 dark:border-slate-800 my-2"></div>
 
       {/* Fed Funds Rate & FOMC Info */}
       <div className="flex items-center justify-between mt-1 px-1.5">
         <div>
-          <span className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold mb-0.5 select-none flex items-center gap-1">
+          <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5 select-none flex items-center gap-1">
             Fed Funds Rate
             {fedFundsStatus === 'offline' && (
               <span
@@ -214,21 +218,21 @@ export default function TreasuriesCard({
             )}
           </span>
           {fedFundsStatus === 'loading' ? (
-            <span className="text-[13px] font-black text-[#6a8db0] dark:text-slate-500 animate-pulse">
+            <span className="text-sm font-black text-[#4a6a8e] dark:text-slate-400 animate-pulse">
               ...
             </span>
           ) : fedFundsStatus === 'offline' || !fedFunds ? (
             <span
-              className="text-[13px] font-black text-amber-600 dark:text-amber-400"
+              className="text-sm font-black text-amber-600 dark:text-amber-400"
               title="Fonte FRED indisponível"
             >
               —
             </span>
           ) : (
-            <span className="text-[13px] font-black text-[#004ac6] dark:text-blue-400">
+            <span className="text-sm font-black text-[#004ac6] dark:text-blue-400">
               {fedFunds}
               {fedFundsTimeLabel && (
-                <span className="ml-1.5 text-[9px] font-bold text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider">
+                <span className="ml-1.5 text-[11px] font-bold text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider">
                   {fedFundsTimeLabel}
                 </span>
               )}
@@ -236,14 +240,15 @@ export default function TreasuriesCard({
           )}
         </div>
         <div className="text-right">
-          <span className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase block tracking-wider font-bold mb-0.5 select-none">
+          <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase block tracking-wider font-bold mb-0.5 select-none">
             Próxima Reunião FOMC
           </span>
-          <span className="text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="text-sm font-bold text-[#294c72] dark:text-slate-300">
             {nextFomc}
           </span>
         </div>
       </div>
+      </>)}
     </div>
   );
 }

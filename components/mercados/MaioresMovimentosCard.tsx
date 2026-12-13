@@ -11,6 +11,8 @@ type MovementItem = {
 };
 
 type MaioresMovimentosCardProps = {
+  /** true põe altas e quedas uma embaixo da outra quando o card fica numa coluna estreita. */
+  empilhar?: boolean;
   data: any;
 };
 
@@ -30,7 +32,7 @@ const defaultQuedas: MovementItem[] = [
   { ticker: 'BRAP4', name: 'Bradespar PN', price: 'R$ 19,80', change: '-2,54%', changeVal: -2.54, isUp: false }
 ];
 
-export default function MaioresMovimentosCard({ data }: MaioresMovimentosCardProps) {
+export default function MaioresMovimentosCard({ data, empilhar = false }: MaioresMovimentosCardProps) {
   let maioresAltas = defaultAltas;
   let maioresQuedas = defaultQuedas;
 
@@ -71,41 +73,41 @@ export default function MaioresMovimentosCard({ data }: MaioresMovimentosCardPro
   const renderItem = (item: MovementItem, idx: number) => (
     <div key={idx} className="flex items-center w-full py-1.5 border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
       <div className="flex flex-col flex-1 min-w-0">
-        <span className="text-xs font-bold text-[#04101e] dark:text-slate-200 leading-tight block truncate">{item.ticker}</span>
-        <span className="text-[9px] text-[#6a8db0] dark:text-slate-500 font-semibold uppercase tracking-wider block mt-0.5 truncate">{item.name}</span>
+        <span className="text-sm font-bold text-[#04101e] dark:text-slate-200 leading-tight block truncate">{item.ticker}</span>
+        <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-semibold uppercase tracking-wider block mt-0.5 truncate">{item.name}</span>
       </div>
-      <div className="text-right text-xs font-bold text-[#04101e] dark:text-slate-200 px-1 w-[30%] flex-shrink-0">
+      <div className="text-right text-sm font-bold text-[#04101e] dark:text-slate-200 px-1 w-[30%] flex-shrink-0 whitespace-nowrap">
         {item.price || '--'}
       </div>
-      <div className={`text-right text-xs font-bold pl-1 w-[25%] flex-shrink-0 ${item.isUp ? 'text-emerald-600 dark:text-emerald-500' : 'text-red-600 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
+      <div className={`text-right text-sm font-bold pl-1 w-[25%] flex-shrink-0 ${item.isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
         {item.change}
       </div>
     </div>
   );
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-mono shadow-sm lg:col-span-2">
+    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-sans tabular-nums shadow-sm lg:col-span-2">
       <div className="flex items-center justify-between mb-3.5">
-        <span className="text-[10px] letter-spacing-[0.1em] uppercase text-[#6a8db0] dark:text-slate-400 flex items-center gap-1.5 font-bold">
+        <span className="text-[11px] uppercase text-[#4a6a8e] dark:text-slate-400 flex items-center gap-1.5 font-bold">
           <span className="inline-block w-2.5 h-[2px] bg-[#004ac6] dark:bg-blue-500 rounded-sm"></span>
           Maiores Movimentos · Ibovespa
         </span>
         {otherStocks.some((s: any) => s.status === 'offline') && (
-          <span className="text-[9px] font-bold text-amber-500/80 dark:text-amber-400/70 uppercase tracking-wider" title="Dados de fallback — sem conexão com BRAPI">
+          <span className="text-[11px] font-bold text-amber-500/80 dark:text-amber-400/70 uppercase tracking-wider" title="Dados de fallback — sem conexão com BRAPI">
             Dados offline
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className={`grid gap-4 ${empilhar ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
         <div>
-          <div className="text-[9px] font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-widest pb-1 border-b border-[#004ac6]/12 dark:border-slate-800 mb-1">
+          <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-500 uppercase tracking-widest pb-1 border-b border-[#004ac6]/12 dark:border-slate-800 mb-1">
             ↑ Maiores Altas
           </div>
           <div className="flex flex-col">{maioresAltas.map(renderItem)}</div>
         </div>
         <div>
-          <div className="text-[9px] font-bold text-red-600 dark:text-red-500 uppercase tracking-widest pb-1 border-b border-[#004ac6]/12 dark:border-slate-800 mb-1">
+          <div className="text-[11px] font-bold text-red-700 dark:text-red-500 uppercase tracking-widest pb-1 border-b border-[#004ac6]/12 dark:border-slate-800 mb-1">
             ↓ Maiores Quedas
           </div>
           <div className="flex flex-col">{maioresQuedas.map(renderItem)}</div>

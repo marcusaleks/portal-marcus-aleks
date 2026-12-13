@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { fetchFaixaFedFunds } from '../../lib/fedFundsTarget';
-import { fetchTaxasBis, statusPorIdade, type StatusTaxa } from '../../lib/bancosCentrais';
+import { fetchTaxaBce, fetchTaxasBis, statusPorIdade, type StatusTaxa } from '../../lib/bancosCentrais';
 
 type BancoCentralItem = {
   pais: string;
@@ -88,15 +88,17 @@ export default async function handler(_req: NextApiRequest, res: NextApiResponse
 
   const agora = new Date();
   const fetched_at = agora.toISOString();
-  // Só o BCE depende da chave da FRED; Fed (via NY Fed), BoE e BIS respondem sem ela.
+  // Nenhuma fonte depende mais da chave da FRED: Fed (via NY Fed), BCE (ECB
+  // Data Portal), BoE e BIS respondem sem ela. A FRED só entra como reserva.
   const fredKey = process.env.FRED_API_KEY;
 
-  const [fed, ecb, boe, bis] = await Promise.all([
+  const [fed, ecbOficial, boe, bis] = await Promise.all([
     fetchFaixaFedFunds(fredKey).catch(() => null),
-    fetchLatest('ECBDFR', fredKey),
+    fetchTaxaBce(),
     fetchBoeBankRate(),
     fetchTaxasBis(),
   ]);
+  const ecb = ecbOficial ?? (await fetchLatest('ECBDFR', fredKey));
 
   const item = (pais: string, banco: string, taxa_str: string | null, data: string | null): BancoCentralItem => ({
     pais,

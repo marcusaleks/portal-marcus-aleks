@@ -23,24 +23,35 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
+          # Valida só os commits que ainda não estão em nenhum branch protegido.
+          # Um commit que já está na main, na staging ou na dev foi validado
+          # quando entrou lá e não pode mais ser reescrito; validá-lo de novo
+          # só trava releases e sincronizações (ex.: o squash do #273, já na
+          # staging, cujo rodapé gerado pelo GitHub passa de 100 caracteres).
+          EXCLUIR=""
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             TO="${{ github.event.pull_request.head.sha }}"
-            # Commits que já estão na main estão em produção e não podem ser
-            # reescritos; validá-los de novo só trava PRs de sincronização
-            # (ex.: main -> staging). Valida só o que o PR traz de novo.
-            FROM=$(git merge-base origin/main "$TO")
+            for b in main staging dev; do EXCLUIR="$EXCLUIR origin/$b"; done
           else
-            FROM="${{ github.event.before }}"
             TO="${{ github.event.after }}"
-            if [ "$FROM" = "0000000000000000000000000000000000000000" ]; then
-              FROM="HEAD~1"
+            BEFORE="${{ github.event.before }}"
+            if [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+              EXCLUIR="$BEFORE"
             fi
+            for b in main staging dev; do
+              if [ "$b" != "$GITHUB_REF_NAME" ]; then EXCLUIR="$EXCLUIR origin/$b"; fi
+            done
           fi
-          if [ "$FROM" = "$TO" ]; then
-            echo "Nenhum commit novo a validar (todos já estão na main)."
+          COMMITS=$(git rev-list "$TO" --not $EXCLUIR)
+          if [ -z "$COMMITS" ]; then
+            echo "Nenhum commit novo a validar (todos já estão em main, staging ou dev)."
           else
-            echo "Validando commits em $FROM..$TO"
-            npx commitlint --from="$FROM" --to="$TO" --verbose
+            FALHOU=0
+            for c in $COMMITS; do
+              echo "Validando $c"
+              git log -1 --format=%B "$c" | npx --no-install commitlint --verbose || FALHOU=1
+            done
+            [ "$FALHOU" = "0" ] || exit 1
           fi
           # O título do PR vira a mensagem do commit no squash e precisa
           # seguir o mesmo padrão.
