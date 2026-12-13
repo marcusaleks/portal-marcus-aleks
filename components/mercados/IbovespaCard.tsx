@@ -23,7 +23,7 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
   
   const prevClose = ibovData?.regularMarketPreviousClose || 178361;
   const volume = ibovData?.regularMarketVolume 
-    ? `R$ ${(ibovData.regularMarketVolume / 1e9).toFixed(1)} B` 
+    ? `R$ ${(ibovData.regularMarketVolume / 1e9).toFixed(1).replace('.', ',')} B` 
     : 'R$ 11,1 B';
 
   // Determine if stock market is open (standard hours 10h to 18h Brasília, business days)
@@ -62,14 +62,14 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col justify-between font-mono shadow-sm">
+    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col justify-between font-sans tabular-nums shadow-sm">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] letter-spacing-[0.1em] uppercase text-[#6a8db0] dark:text-slate-400 flex items-center gap-1.5 font-bold">
+        <span className="text-[11px] uppercase text-[#4a6a8e] dark:text-slate-400 flex items-center gap-1.5 font-bold">
           <span className="inline-block w-2.5 h-[2px] bg-[#004ac6] dark:bg-blue-500 rounded-sm"></span>
           Ibovespa
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="text-[9px] text-[#6a8db0] dark:text-slate-500 font-bold">
+          <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold">
             {isOffline ? 'Offline' : (isMarketOpen() ? 'Aberto' : 'Fechado')}
           </span>
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isOffline ? 'bg-slate-400' : (isMarketOpen() ? 'bg-emerald-500' : 'bg-red-500')}`}></span>
@@ -77,21 +77,21 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
       </div>
 
       <div className="text-2xl font-bold tracking-tight text-[#04101e] dark:text-white leading-none">
-        {isOffline ? <span className="text-xl">Aguardando conexão</span> : price.toLocaleString('pt-BR')}
+        {isOffline ? <span className="text-xl">Aguardando conexão</span> : price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       </div>
 
       <div className="flex items-center gap-2 mt-1.5">
         {isOffline ? (
-           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500">
+           <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500">
              Sem dados
            </span>
         ) : (
           <>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${isUp ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-500' : 'bg-red-500/10 text-red-600 dark:text-red-500'} ${pctAlertClass(changePct)}`}>
-              {isUp ? '+' : ''}{changePct.toFixed(2)}%
+            <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${isUp ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-500' : 'bg-red-500/10 text-red-700 dark:text-red-500'} ${pctAlertClass(changePct)}`}>
+              {isUp ? '+' : ''}{changePct.toFixed(2).replace('.', ',')}%
             </span>
-            <span className={`text-xs font-semibold ${isUp ? 'text-emerald-600 dark:text-emerald-500' : 'text-red-600 dark:text-red-500'}`}>
-              {isUp ? '+' : ''}{changePts.toLocaleString('pt-BR')} pts
+            <span className={`text-sm font-semibold ${isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'}`}>
+              {isUp ? '+' : ''}{changePts.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts
             </span>
           </>
         )}
@@ -118,20 +118,20 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
 
       <div className="grid grid-cols-2 gap-1.5 mt-1">
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
-          <div className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold mb-0.5">Máx. dia</div>
-          <div className="text-xs font-bold text-[#04101e] dark:text-slate-200">{high.toLocaleString('pt-BR')}</div>
+          <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Máx. dia</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{high.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
-          <div className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold mb-0.5">Mín. dia</div>
-          <div className="text-xs font-bold text-[#04101e] dark:text-slate-200">{low.toLocaleString('pt-BR')}</div>
+          <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Mín. dia</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{low.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
-          <div className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold mb-0.5">Fech. ant.</div>
-          <div className="text-xs font-bold text-[#04101e] dark:text-slate-200">{prevClose.toLocaleString('pt-BR')}</div>
+          <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Fech. ant.</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{prevClose.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
-          <div className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold mb-0.5">Volume</div>
-          <div className="text-xs font-bold text-[#04101e] dark:text-slate-200">{volume}</div>
+          <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Volume</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{volume}</div>
         </div>
       </div>
     </div>

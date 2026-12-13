@@ -146,7 +146,7 @@ export default function CalculadoraPage() {
       {/* ── Relatório de impressão Bloomberg Noir (oculto na tela) ────────── */}
       {resultado && <PrintReport resultado={resultado} printTime={printTime} />}
 
-      <div className="screen-only min-h-screen bg-[#eef3fd] dark:bg-slate-950 text-[#04101e] dark:text-slate-100 transition-colors duration-300 font-mono">
+      <div className="screen-only min-h-screen bg-[#eef3fd] dark:bg-slate-950 text-[#04101e] dark:text-slate-100 transition-colors duration-300 font-sans tabular-nums">
         <div className="max-w-7xl mx-auto px-2 md:px-4 py-4 md:py-8">
           
           <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/25 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col shadow-xl">
@@ -155,33 +155,33 @@ export default function CalculadoraPage() {
               <div className="flex items-center gap-2 sm:gap-3">
                 <Link
                   href="/"
-                  className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs md:text-sm font-bold uppercase tracking-wider text-[#004ac6] dark:text-blue-400 border border-[#004ac6]/40 dark:border-blue-500/40 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded hover:bg-[#004ac6]/10 transition-all"
+                  className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs md:text-sm font-bold uppercase tracking-wider text-[#004ac6] dark:text-blue-400 border border-[#004ac6]/40 dark:border-blue-500/40 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded hover:bg-[#004ac6]/10 transition-all"
                 >
                   <ArrowLeft size={14} /> <span className="hidden sm:inline">Portal</span>
                 </Link>
-                <span className="text-[10px] sm:text-xs md:text-sm lg:text-base font-bold text-[#004ac6] dark:text-[#5ea2ff] tracking-widest uppercase">
+                <span className="text-[11px] sm:text-xs md:text-sm lg:text-base font-bold text-[#004ac6] dark:text-[#5ea2ff] tracking-widest uppercase">
                   Calculadora de Fluxo
                 </span>
               </div>
               
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="hidden md:inline text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#6a8db0] dark:text-slate-500 font-bold uppercase select-none">
+                  <span className="hidden md:inline text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase select-none">
                     ESCOLHA:
                   </span>
                   <button 
                     onClick={toggleTheme}
-                    className="bg-transparent border border-[#004ac6]/25 dark:border-slate-800 text-[#294c72] dark:text-slate-400 px-1.5 py-0.5 rounded text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold uppercase hover:bg-[#004ac6]/05 dark:hover:bg-slate-800 transition-all shrink-0 cursor-pointer flex items-center gap-1 mr-2 sm:mr-4"
+                    className="bg-transparent border border-[#004ac6]/25 dark:border-slate-800 text-[#294c72] dark:text-slate-400 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase hover:bg-[#004ac6]/05 dark:hover:bg-slate-800 transition-all shrink-0 cursor-pointer flex items-center gap-1 mr-2 sm:mr-4"
                   >
                     {darkMode ? 'claro ☀️' : 'escuro 🌙'}
                   </button>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#6a8db0] dark:text-slate-500 font-bold uppercase select-none">
+                  <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase select-none">
                     <span className="hidden sm:inline">ATUALIZADO:</span>
                     <span className="inline sm:hidden">ATT:</span>
                   </span>
-                  <span className="text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#04101e] dark:text-slate-300 font-bold uppercase select-none">
+                  <span className="text-[11px] text-[#04101e] dark:text-slate-300 font-bold uppercase select-none">
                     {marketData ? new Date(marketData.selic.last_updated).toLocaleDateString("pt-BR") : "..."}
                   </span>
                 </div>
@@ -193,12 +193,12 @@ export default function CalculadoraPage() {
 
             {/* ── Hero ───────────────────────────────────────────────────────── */}
             <header className="print-hidden max-w-5xl mx-auto px-6 pt-12 pb-8 border-b border-[#004ac6]/15 dark:border-slate-800">
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#004ac6] dark:text-blue-500 mb-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#004ac6] dark:text-blue-500 mb-3">
                 Ferramenta Financeira
               </p>
               <h1 className="text-3xl md:text-4xl font-black text-[#04101e] dark:text-white uppercase tracking-tighter italic leading-none mb-4">
                 Calculadora<br />
-                <span className="text-[#6a8db0] dark:text-slate-500">de Fluxo Indexado</span>
+                <span className="text-[#4a6a8e] dark:text-slate-400">de Fluxo Indexado</span>
               </h1>
               <p className="text-[#294c72] dark:text-slate-400 font-bold text-sm max-w-xl leading-relaxed">
                 Compare a evolução do mesmo capital corrigido por SELIC, IPCA e PTAX.
@@ -210,12 +210,12 @@ export default function CalculadoraPage() {
             {loadError && (
               <div className="print-hidden max-w-5xl mx-auto px-6 mt-8">
                 <div className="border border-red-500/30 bg-red-50 dark:bg-red-950/20 rounded-xl p-6 flex items-start gap-4">
-                  <AlertTriangle size={20} className="text-red-500 mt-0.5 shrink-0" />
+                  <AlertTriangle size={20} className="text-red-700 mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-red-600 dark:text-red-400 font-bold text-sm">{loadError}</p>
+                    <p className="text-red-700 dark:text-red-400 font-bold text-sm">{loadError}</p>
                     <button
                       onClick={() => window.location.reload()}
-                      className="mt-2 text-xs font-bold uppercase tracking-widest text-red-500 hover:text-red-400 transition-all border border-red-500/30 px-3 py-1 rounded"
+                      className="mt-2 text-sm font-bold uppercase tracking-widest text-red-700 hover:text-red-400 transition-all border border-red-500/30 px-3 py-1 rounded"
                     >
                       Recarregar →
                     </button>
@@ -227,7 +227,7 @@ export default function CalculadoraPage() {
             {/* ── Formulário ─────────────────────────────────────────────────── */}
             <main className="max-w-5xl mx-auto px-6 py-12 space-y-12">
               <section className="print-hidden p-6 md:p-10 border border-[#004ac6]/15 dark:border-slate-800 bg-[#f8fbff] dark:bg-slate-900/50 rounded-2xl shadow-sm">
-                <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#6a8db0] dark:text-slate-500 mb-6">
+                <h2 className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#4a6a8e] dark:text-slate-400 mb-6">
                   Parâmetros de cálculo
                 </h2>
                 {!marketData && !loadError ? (
@@ -250,8 +250,8 @@ export default function CalculadoraPage() {
               {/* ── Erro de cálculo ──────────────────────────────────────────── */}
               {erroCalculo && (
                 <div className="print-hidden border border-red-500/30 bg-red-50 dark:bg-red-950/20 rounded-xl p-6 flex items-start gap-4 shadow-sm">
-                  <AlertTriangle size={20} className="text-red-500 mt-0.5 shrink-0" />
-                  <p className="text-red-600 dark:text-red-400 font-bold text-sm">{erroCalculo}</p>
+                  <AlertTriangle size={20} className="text-red-700 mt-0.5 shrink-0" />
+                  <p className="text-red-700 dark:text-red-400 font-bold text-sm">{erroCalculo}</p>
                 </div>
               )}
 
@@ -262,10 +262,10 @@ export default function CalculadoraPage() {
                   
                   {/* Cabeçalho da seção */}
                   <div className="flex justify-between items-center flex-wrap gap-3">
-                    <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#6a8db0] dark:text-slate-500">
+                    <h2 className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#4a6a8e] dark:text-slate-400">
                       Resultado
                     </h2>
-                    <span className="text-[10px] font-bold text-[#294c72] dark:text-slate-400 tracking-wider bg-[#f5f9ff] dark:bg-slate-950 px-2.5 py-1 rounded border border-[#004ac6]/15 dark:border-slate-800">
+                    <span className="text-[11px] font-bold text-[#294c72] dark:text-slate-400 tracking-wider bg-[#f5f9ff] dark:bg-slate-950 px-2.5 py-1 rounded border border-[#004ac6]/15 dark:border-slate-800">
                       {resultado.data_inicial.toLocaleDateString("pt-BR")} →{" "}
                       {resultado.data_final.toLocaleDateString("pt-BR")} · {resultado.dias_uteis} d.u.
                     </span>
@@ -274,7 +274,7 @@ export default function CalculadoraPage() {
                   {/* Disclaimer na tela */}
                   <div className="print-hidden flex items-start gap-3 border border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 rounded-xl px-4 py-3 shadow-sm">
                     <AlertTriangle size={16} className="text-amber-500 mt-0.5 shrink-0" />
-                    <p className="text-[10px] text-amber-800 dark:text-amber-200/80 font-bold leading-relaxed">
+                    <p className="text-[11px] text-amber-800 dark:text-amber-200/80 font-bold leading-relaxed">
                       {DISCLAIMER}
                     </p>
                   </div>
@@ -282,7 +282,7 @@ export default function CalculadoraPage() {
                   <ResultadoCards resultado={resultado} />
 
                   <div className="print-chart pt-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#294c72] dark:text-slate-400 mb-4 px-1 border-l-2 border-[#004ac6] dark:border-blue-500 pl-2">
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#294c72] dark:text-slate-400 mb-4 px-1 border-l-2 border-[#004ac6] dark:border-blue-500 pl-2">
                       Evolução do saldo
                     </p>
                     <div className="bg-white dark:bg-slate-950 border border-[#004ac6]/10 dark:border-slate-800 rounded-xl p-4 shadow-sm">
@@ -294,7 +294,7 @@ export default function CalculadoraPage() {
                   <div className="print-hidden border-t border-[#004ac6]/15 dark:border-slate-800 pt-6 mt-4">
                     <button
                       onClick={handleImprimir}
-                      className="w-full flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-white bg-[#004ac6] hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg px-6 py-3.5 transition-all shadow-md active:scale-[0.99]"
+                      className="w-full flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-widest text-white bg-[#004ac6] hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg px-6 py-3.5 transition-all shadow-md active:scale-[0.99]"
                     >
                       <Printer size={16} /> Imprimir resultado detalhado
                     </button>
@@ -305,7 +305,7 @@ export default function CalculadoraPage() {
 
             {/* ── Footer ─────────────────────────────────────────────────────── */}
             <footer className="print-hidden px-4 py-4 border-t border-[#004ac6]/25 dark:border-slate-800 bg-[#f5f9ff] dark:bg-slate-950">
-              <div className="flex flex-wrap justify-center gap-4 text-[9px] font-bold text-[#6a8db0] dark:text-slate-500 uppercase tracking-widest">
+              <div className="flex flex-wrap justify-center gap-4 text-[11px] font-bold text-[#4a6a8e] dark:text-slate-400 uppercase tracking-widest">
                 {marketData && (
                   <>
                     <span>SELIC: {marketData.selic.source}</span>
@@ -327,10 +327,10 @@ export default function CalculadoraPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <img src="/favicon.png" width={16} height={16} alt="MAD" style={{ borderRadius: 3 }} />
-              <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest">MAD Developers · marcus.aleks.nom.br</span>
+              <span className="text-[11px] font-bold text-gray-600 uppercase tracking-widest">MAD Developers · marcus.aleks.nom.br</span>
             </div>
             {marketData && (
-              <span className="text-[10px] text-gray-400 font-mono">
+              <span className="text-[11px] text-gray-400 font-sans tabular-nums">
                 Fontes: BCB SEAD (SELIC · IPCA · PTAX)
               </span>
             )}

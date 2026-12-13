@@ -111,13 +111,13 @@ function CustomTooltip({ active, payload, label }: TooltipProps) {
   const sorted = [...payload].sort((a, b) => b.value - a.value);
   return (
     <div className="bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 shadow-xl space-y-1.5 min-w-[180px]">
-      <p className="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">{label}</p>
+      <p className="text-sm font-black uppercase tracking-widest text-slate-500 mb-2">{label}</p>
       {sorted.map((p) => (
         <div key={p.name} className="flex justify-between items-center gap-4">
-          <span className="text-xs font-black uppercase tracking-widest" style={{ color: p.color }}>
+          <span className="text-sm font-black uppercase tracking-widest" style={{ color: p.color }}>
             {p.name.toUpperCase()}
           </span>
-          <span className="text-sm font-mono font-bold text-white">{formatBRL(p.value)}</span>
+          <span className="text-sm font-sans tabular-nums font-bold text-white">{formatBRL(p.value)}</span>
         </div>
       ))}
     </div>
