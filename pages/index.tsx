@@ -349,7 +349,7 @@ export default function Home() {
                 {m.id === 'bolsas' && (
                   <>
                     <IbovespaCard ibovData={ibovStock} ibovIntraday={displayData.ibovIntraday} />
-                    <MaioresMovimentosCard data={displayData} />
+                    <MaioresMovimentosCard data={displayData} empilhar />
                     <BolsasMundiaisCard data={displayData} />
                     <FearGreedCard data={displayData} />
                   </>
