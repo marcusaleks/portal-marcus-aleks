@@ -17,6 +17,7 @@ import FearGreedCard from '../components/mercados/FearGreedCard';
 import NextTradingDayCard from '../components/mercados/NextTradingDayCard';
 import MaioresMovimentosCard from '../components/mercados/MaioresMovimentosCard';
 import FerramentasCard from '../components/mercados/FerramentasCard';
+import DestaquesCard from '../components/mercados/DestaquesCard';
 
 export default function Home() {
   const [data, setData] = useState<any>(null);
@@ -303,40 +304,39 @@ export default function Home() {
           {/* Ticker Banner */}
           <Ticker data={displayData} />
 
-          {/* Dash Grid */}
+          {/* Destaques: os números mais consultados, no topo */}
+          <DestaquesCard data={displayData} selic={selic} fedFunds={fedFunds} />
+
+          {/* Dash Grid: agrupado por assunto */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 p-2">
-            
-            {/* Column 1: Ibov */}
+
+            <div className="lg:col-span-3 md:col-span-2 flex items-center gap-2.5 pt-3 pb-1 px-1 select-none">
+              <span className="text-[13px] font-bold uppercase tracking-wide text-[#294c72] dark:text-slate-300">Brasil</span>
+              <div className="flex-1 h-[1px] bg-[#004ac6]/18 dark:bg-slate-800"></div>
+            </div>
+
             <IbovespaCard ibovData={ibovStock} ibovIntraday={displayData.ibovIntraday} />
-
-            {/* Column 2: Bolsas Mundiais */}
-            <BolsasMundiaisCard data={displayData} />
-
-            {/* Column 3: Cambio & Cripto */}
-            <CambioCriptoCard data={displayData} />
-
-            {/* Column 1: Metais & Commodities (Row 2) */}
-            <MetaisCard data={displayData} />
-
-            {/* Column 2: Curva DI (Row 2) */}
             <CurvaDICard data={displayData} selic={selic} selicStatus={selicStatus} selicFetchedAt={selicFetchedAt} nextCopom={nextCopom} />
-
-            {/* Column 3: Treasuries & Fed (Row 2) */}
-            <TreasuriesCard data={displayData} fedFunds={fedFunds} fedFundsStatus={fedFundsStatus} fedFundsFetchedAt={fedFundsFetchedAt} nextFomc={nextFomc} />
-
-            {/* Column 1: Maiores Movimentos (Row 3) */}
+            <CambioCriptoCard data={displayData} />
             <MaioresMovimentosCard data={displayData} />
-
-            {/* Column 2: Bancos Centrais (Row 3) */}
-            <BancosCentraisCard bancos={bancosCentrais} loading={bancosCentraisLoading} />
-
-            {/* Column 3: UCITS LSE/USD (Row 3) */}
-            <WatchlistLSECard data={displayData} />
-
-            {/* Column 1: Medo & Ganância (Row 4) */}
             <FearGreedCard data={displayData} />
 
-            {/* Column 2: Próximos Feriados · Bolsas (Row 4) */}
+            <div className="lg:col-span-3 md:col-span-2 flex items-center gap-2.5 pt-3 pb-1 px-1 select-none">
+              <span className="text-[13px] font-bold uppercase tracking-wide text-[#294c72] dark:text-slate-300">Exterior</span>
+              <div className="flex-1 h-[1px] bg-[#004ac6]/18 dark:bg-slate-800"></div>
+            </div>
+
+            <BolsasMundiaisCard data={displayData} />
+            <TreasuriesCard data={displayData} fedFunds={fedFunds} fedFundsStatus={fedFundsStatus} fedFundsFetchedAt={fedFundsFetchedAt} nextFomc={nextFomc} />
+            <BancosCentraisCard bancos={bancosCentrais} loading={bancosCentraisLoading} />
+
+            <div className="lg:col-span-3 md:col-span-2 flex items-center gap-2.5 pt-3 pb-1 px-1 select-none">
+              <span className="text-[13px] font-bold uppercase tracking-wide text-[#294c72] dark:text-slate-300">Commodities, ETFs e calendário</span>
+              <div className="flex-1 h-[1px] bg-[#004ac6]/18 dark:bg-slate-800"></div>
+            </div>
+
+            <MetaisCard data={displayData} />
+            <WatchlistLSECard data={displayData} />
             <NextTradingDayCard />
 
           </div>
