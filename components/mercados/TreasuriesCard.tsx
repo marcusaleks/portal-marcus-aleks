@@ -135,7 +135,7 @@ export default function TreasuriesCard({
                 : 'text-red-700 dark:text-red-500';
             return (
               <tr key={item.series_id ?? idx} className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
-                <td className="py-2.5 text-left text-[11px] text-[#294c72] dark:text-slate-400 font-bold">
+                <td className="py-2.5 text-left text-sm text-[#294c72] dark:text-slate-400 font-bold">
                   {item.label}
                 </td>
                 <td className="py-2.5 text-right text-sm text-[#4a6a8e] dark:text-slate-400 font-medium">
@@ -161,7 +161,7 @@ export default function TreasuriesCard({
         >
           Spread 10a–2a
         </span>
-        <span className={`text-[11px] font-bold ${
+        <span className={`text-sm font-bold ${
           spread10a2a === null || spread10a2a === 0
             ? 'text-[#4a6a8e] dark:text-slate-400'
             : spread10a2a > 0
@@ -181,7 +181,7 @@ export default function TreasuriesCard({
           >
             CPI 12m
           </span>
-          <span className="block text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="block text-sm font-bold text-[#294c72] dark:text-slate-300">
             {fmtInflation(cpiRealizado?.valor_str ?? '--')}
           </span>
         </div>
@@ -192,7 +192,7 @@ export default function TreasuriesCard({
           >
             Expectativa 12m
           </span>
-          <span className="block text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="block text-sm font-bold text-[#294c72] dark:text-slate-300">
             {fmtInflation(cpiEsperado?.valor_str ?? '--')}
           </span>
         </div>
@@ -214,18 +214,18 @@ export default function TreasuriesCard({
             )}
           </span>
           {fedFundsStatus === 'loading' ? (
-            <span className="text-[13px] font-black text-[#4a6a8e] dark:text-slate-400 animate-pulse">
+            <span className="text-sm font-black text-[#4a6a8e] dark:text-slate-400 animate-pulse">
               ...
             </span>
           ) : fedFundsStatus === 'offline' || !fedFunds ? (
             <span
-              className="text-[13px] font-black text-amber-600 dark:text-amber-400"
+              className="text-sm font-black text-amber-600 dark:text-amber-400"
               title="Fonte FRED indisponível"
             >
               —
             </span>
           ) : (
-            <span className="text-[13px] font-black text-[#004ac6] dark:text-blue-400">
+            <span className="text-sm font-black text-[#004ac6] dark:text-blue-400">
               {fedFunds}
               {fedFundsTimeLabel && (
                 <span className="ml-1.5 text-[11px] font-bold text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider">
@@ -239,7 +239,7 @@ export default function TreasuriesCard({
           <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase block tracking-wider font-bold mb-0.5 select-none">
             Próxima Reunião FOMC
           </span>
-          <span className="text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="text-sm font-bold text-[#294c72] dark:text-slate-300">
             {nextFomc}
           </span>
         </div>

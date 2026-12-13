@@ -77,7 +77,7 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
       </div>
 
       <div className="text-2xl font-bold tracking-tight text-[#04101e] dark:text-white leading-none">
-        {isOffline ? <span className="text-xl">Aguardando conexão</span> : price.toLocaleString('pt-BR')}
+        {isOffline ? <span className="text-xl">Aguardando conexão</span> : price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
       </div>
 
       <div className="flex items-center gap-2 mt-1.5">
@@ -91,7 +91,7 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
               {isUp ? '+' : ''}{changePct.toFixed(2).replace('.', ',')}%
             </span>
             <span className={`text-sm font-semibold ${isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'}`}>
-              {isUp ? '+' : ''}{changePts.toLocaleString('pt-BR')} pts
+              {isUp ? '+' : ''}{changePts.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts
             </span>
           </>
         )}
@@ -119,15 +119,15 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
       <div className="grid grid-cols-2 gap-1.5 mt-1">
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
           <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Máx. dia</div>
-          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{high.toLocaleString('pt-BR')}</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{high.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
           <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Mín. dia</div>
-          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{low.toLocaleString('pt-BR')}</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{low.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
           <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Fech. ant.</div>
-          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{prevClose.toLocaleString('pt-BR')}</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">{prevClose.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
         </div>
         <div className="bg-[#e4eefb] dark:bg-slate-800/40 rounded p-1.5">
           <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5">Volume</div>

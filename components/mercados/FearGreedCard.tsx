@@ -128,7 +128,7 @@ export default function FearGreedCard({ data }: FearGreedCardProps) {
       <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-semibold">
         VIX {entry.vix !== null ? entry.vix.toFixed(2).replace('.', ',') : '--'}
       </div>
-      <div className="text-[11px] text-[#04101e] dark:text-slate-200 font-black uppercase tracking-wide mt-0.5">{label}</div>
+      <div className="text-sm text-[#04101e] dark:text-slate-200 font-black uppercase tracking-wide mt-0.5">{label}</div>
       <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider">{sub}</div>
     </div>
   );
