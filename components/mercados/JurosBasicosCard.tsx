@@ -87,14 +87,14 @@ export default function JurosBasicosCard({
       <table className="w-full border-collapse table-fixed">
         <thead>
           <tr className="border-b border-[#004ac6]/12 dark:border-slate-800">
-            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 w-[48%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 w-[44%]">
               Banco central
             </th>
-            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[28%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 pl-2 w-[28%]">
               Taxa
             </th>
-            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[24%]">
-              Próx. reunião
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 pl-2 w-[28%]">
+              Reunião
             </th>
           </tr>
         </thead>
@@ -111,14 +111,14 @@ export default function JurosBasicosCard({
                 <span className="block text-[11px] text-[#4a6a8e] dark:text-slate-400 font-semibold">{l.pais}</span>
               </td>
               <td
-                className={`py-2 text-right text-sm font-bold ${
+                className={`py-2 pl-2 text-right text-sm font-bold whitespace-nowrap ${
                   l.destaque ? 'text-[#004ac6] dark:text-blue-400' : 'text-[#04101e] dark:text-slate-200'
                 }`}
-                title={fmtData(l.data)}
+                title={l.destaque && selicStatus === 'offline' ? 'Fonte do Banco Central indisponível no momento' : fmtData(l.data)}
               >
                 {l.taxa}
               </td>
-              <td className="py-2 pr-1 text-right text-sm text-[#294c72] dark:text-slate-300">{l.proxima}</td>
+              <td className="py-2 pl-2 pr-1 text-right text-sm whitespace-nowrap text-[#294c72] dark:text-slate-300">{l.proxima}</td>
             </tr>
           ))}
         </tbody>

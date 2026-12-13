@@ -11,6 +11,8 @@ type MovementItem = {
 };
 
 type MaioresMovimentosCardProps = {
+  /** true põe altas e quedas uma embaixo da outra quando o card fica numa coluna estreita. */
+  empilhar?: boolean;
   data: any;
 };
 
@@ -30,7 +32,7 @@ const defaultQuedas: MovementItem[] = [
   { ticker: 'BRAP4', name: 'Bradespar PN', price: 'R$ 19,80', change: '-2,54%', changeVal: -2.54, isUp: false }
 ];
 
-export default function MaioresMovimentosCard({ data }: MaioresMovimentosCardProps) {
+export default function MaioresMovimentosCard({ data, empilhar = false }: MaioresMovimentosCardProps) {
   let maioresAltas = defaultAltas;
   let maioresQuedas = defaultQuedas;
 
@@ -74,7 +76,7 @@ export default function MaioresMovimentosCard({ data }: MaioresMovimentosCardPro
         <span className="text-sm font-bold text-[#04101e] dark:text-slate-200 leading-tight block truncate">{item.ticker}</span>
         <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-semibold uppercase tracking-wider block mt-0.5 truncate">{item.name}</span>
       </div>
-      <div className="text-right text-sm font-bold text-[#04101e] dark:text-slate-200 px-1 w-[30%] flex-shrink-0">
+      <div className="text-right text-sm font-bold text-[#04101e] dark:text-slate-200 px-1 w-[30%] flex-shrink-0 whitespace-nowrap">
         {item.price || '--'}
       </div>
       <div className={`text-right text-sm font-bold pl-1 w-[25%] flex-shrink-0 ${item.isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
@@ -97,7 +99,7 @@ export default function MaioresMovimentosCard({ data }: MaioresMovimentosCardPro
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className={`grid gap-4 ${empilhar ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
         <div>
           <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-500 uppercase tracking-widest pb-1 border-b border-[#004ac6]/12 dark:border-slate-800 mb-1">
             ↑ Maiores Altas
