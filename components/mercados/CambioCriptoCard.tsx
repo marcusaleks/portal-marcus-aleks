@@ -61,12 +61,12 @@ export default function CambioCriptoCard({ data }: CambioCriptoCardProps) {
           {symbol}
         </div>
         <div>
-          <div className="text-[11px] font-bold text-[#04101e] dark:text-slate-200 truncate">{name}</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200 truncate">{name}</div>
           <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-semibold uppercase">{symbol}</div>
         </div>
         <div className="text-right pr-2">
-          <div className="text-[11px] font-bold text-[#04101e] dark:text-slate-200">$ {usdVal}</div>
-          <div className="text-[11px] text-[#294c72] dark:text-slate-400 font-semibold">R$ {brlVal}</div>
+          <div className="text-sm font-bold text-[#04101e] dark:text-slate-200">$ {usdVal}</div>
+          <div className="text-xs text-[#294c72] dark:text-slate-400 font-semibold">R$ {brlVal}</div>
         </div>
         <div className={`text-right min-w-[44px] text-sm font-bold ${isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'} ${pctAlertClass(pct)}`}>
           {isUp ? '+' : ''}{pct.toFixed(2).replace('.', ',')}%

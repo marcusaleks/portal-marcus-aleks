@@ -111,7 +111,7 @@ export default function CurvaDICard({
                 : 'text-red-700 dark:text-red-500';
             return (
               <tr key={idx} className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
-                <td className="py-2.5 text-left text-[11px] text-[#294c72] dark:text-slate-400 font-bold">
+                <td className="py-2.5 text-left text-sm text-[#294c72] dark:text-slate-400 font-bold">
                   {item.label}
                 </td>
                 <td className="py-2.5 text-right text-sm text-[#4a6a8e] dark:text-slate-400 font-medium">
@@ -145,18 +145,18 @@ export default function CurvaDICard({
             )}
           </span>
           {selicStatus === 'loading' ? (
-            <span className="text-[13px] font-black text-[#4a6a8e] dark:text-slate-400 animate-pulse">
+            <span className="text-sm font-black text-[#4a6a8e] dark:text-slate-400 animate-pulse">
               ...
             </span>
           ) : selicStatus === 'offline' || !selic ? (
             <span
-              className="text-[13px] font-black text-amber-600 dark:text-amber-400"
+              className="text-sm font-black text-amber-600 dark:text-amber-400"
               title="Fonte BCB indisponível"
             >
               —
             </span>
           ) : (
-            <span className="text-[13px] font-black text-[#004ac6] dark:text-blue-400">
+            <span className="text-sm font-black text-[#004ac6] dark:text-blue-400">
               {selic}
               {selicTimeLabel && (
                 <span className="ml-1.5 text-[11px] font-bold text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider">
@@ -170,7 +170,7 @@ export default function CurvaDICard({
           <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase block tracking-wider font-bold mb-0.5 select-none">
             Reunião Copom
           </span>
-          <span className="text-[11px] font-bold text-[#294c72] dark:text-slate-300">
+          <span className="text-sm font-bold text-[#294c72] dark:text-slate-300">
             {nextCopom}
           </span>
         </div>
