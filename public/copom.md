@@ -22,4 +22,4 @@ O sistema atualizará automaticamente qual é a próxima reunião com base na da
 | 7ª Reunião 2027 | 27/10/2027 |
 | 8ª Reunião 2027 | 08/12/2027 |
 
-Nota: datas de 2027 reportadas por múltiplas fontes de imprensa financeira (CNN Brasil, Canal Rural, Analítica) em 10/12/2026, convergentes entre si — não foi possível confirmar diretamente no site oficial do BCB (bcb.gov.br), cujo calendário é renderizado via JavaScript e inacessível a fetch automatizado nesta sessão. Revisar contra o site oficial quando possível.
+Nota: datas de 2027 confirmadas no Comunicado BCB nº 45.452, de 23/06/2026 (calendário oficial de 2027 publicado em bcb.gov.br, conferido em 12/12/2026). Cada reunião dura dois dias; a data da tabela é o segundo dia, quando a decisão é divulgada a partir das 18h30.
