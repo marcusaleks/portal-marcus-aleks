@@ -19,6 +19,7 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - **Layout em três mesas** (Bolsas; Juros; Moedas, commodities e agenda), com abas no celular. O Ibovespa sai da faixa de cotações e aparece só no próprio card (#281).
 - **Tabela "Juros básicos"** reúne Selic, Fed e os demais bancos centrais e substitui o card Bancos Centrais; os avisos de fonte fora do ar, hora da leitura e dado desatualizado que ficavam nos rodapés da Curva DI e dos Treasuries vão para ela (#281).
 - **Copom 2027** conferido no Comunicado BCB nº 45.452 (#281).
+- **CI (Commitlint):** valida só os commits que ainda não estão em `main`, `staging` ou `dev`. Cada commit passa a ser conferido uma vez, quando entra no primeiro branch protegido; antes, o squash do #273, já na `staging`, travava todo PR de release (#282).
 
 ### Fixed
 
