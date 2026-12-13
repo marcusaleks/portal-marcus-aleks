@@ -56,8 +56,8 @@ export default function JurosBasicosCard({
 
   const linhas: Linha[] = [
     {
-      banco: 'Banco Central do Brasil',
-      pais: 'Selic meta',
+      banco: 'BCB (Selic meta)',
+      pais: 'Brasil',
       taxa: selicStatus === 'loading' ? carregando : selic ?? '—',
       proxima: nextCopom,
       destaque: true,
