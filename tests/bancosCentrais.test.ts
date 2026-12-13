@@ -1,4 +1,4 @@
-import { parseBisCsv, statusPorIdade, idadeEmDias, IDADE_MAXIMA_DIAS } from '../lib/bancosCentrais';
+import { parseBisCsv, parseBceCsv, statusPorIdade, idadeEmDias, IDADE_MAXIMA_DIAS } from '../lib/bancosCentrais';
 import handler from '../pages/api/bancos-centrais';
 
 // Resposta real do BIS em 11/12/2026 (detail=dataonly).
@@ -9,6 +9,23 @@ D,JP,2026-12-04,1.25
 D,JP,2026-12-08,1.25
 `;
 const HOJE = new Date('2026-12-11T15:00:00Z');
+
+// Formato do ECB Data Portal (format=csvdata, detail=dataonly).
+const CSV_BCE = `KEY,FREQ,REF_AREA,CURRENCY,PROVIDER_FM,INSTRUMENT_FM,PROVIDER_FM_ID,DATA_TYPE_FM,TIME_PERIOD,OBS_VALUE
+FM.D.U2.EUR.4F.KR.DFR.LEV,D,U2,EUR,4F,KR,DFR,LEV,2026-12-11,2.0
+`;
+
+describe('parseBceCsv', () => {
+  test('lê a data e a taxa', () => {
+    expect(parseBceCsv(CSV_BCE)).toEqual({ data: '2026-12-11', valor: 2 });
+  });
+  test('cabeçalho inesperado lança erro', () => {
+    expect(() => parseBceCsv('<html>erro</html>')).toThrow('cabeçalho');
+  });
+  test('sem observação válida devolve null', () => {
+    expect(parseBceCsv('TIME_PERIOD,OBS_VALUE\n2026-12-11,NaN\n')).toBeNull();
+  });
+});
 
 describe('parseBisCsv', () => {
   test('pega a observação mais recente de cada país', () => {
@@ -46,7 +63,7 @@ describe('statusPorIdade', () => {
 
 // ---- API completa, com todas as fontes simuladas ----
 
-type Fontes = { fred: string; nyFed: string; boe: string; bis: string | null };
+type Fontes = { fred: string; nyFed: string; boe: string; bis: string | null; bce?: string | null };
 
 const boeCsv = (data: string) => `SERIES DESCRIPTION\n\nDATE,IUDBEDR\n${data},4.00\n`;
 
@@ -55,6 +72,7 @@ function mockFontes(f: Fontes) {
   const falha = { ok: false, status: 503, text: async () => '', json: async () => ({}) };
   global.fetch = jest.fn(async (url: string) => {
     if (url.includes('stats.bis.org')) return f.bis === null ? falha : ok(f.bis);
+    if (url.includes('data-api.ecb.europa.eu')) return f.bce ? ok(f.bce) : falha;
     if (url.includes('newyorkfed')) {
       return ok(JSON.stringify({ refRates: [{ effectiveDate: f.nyFed, targetRateFrom: 4, targetRateTo: 4.25 }] }));
     }
@@ -123,10 +141,23 @@ describe('GET /api/bancos-centrais', () => {
     }
   });
 
-  test('sem FRED_API_KEY: só o BCE fica offline', async () => {
+  test('sem FRED_API_KEY e com o BCE fora do ar: só o BCE fica offline', async () => {
     delete process.env.FRED_API_KEY;
-    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: CSV_BIS });
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: CSV_BIS, bce: null });
     const status = Object.fromEntries((await chamarApi()).map((b) => [b.pais, b.status]));
     expect(status).toEqual({ EUA: 'live', 'Zona do Euro': 'offline', 'Reino Unido': 'live', Japão: 'live', China: 'live' });
+  });
+
+  test('BCE vem do ECB Data Portal, sem precisar da FRED_API_KEY', async () => {
+    delete process.env.FRED_API_KEY;
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: CSV_BIS, bce: CSV_BCE });
+    const bce = (await chamarApi()).find((b) => b.pais === 'Zona do Euro')!;
+    expect(bce).toMatchObject({ banco: 'BCE (depósito)', taxa_str: '2,00%', data: '2026-12-11', status: 'live' });
+  });
+
+  test('BCE fora do ar: usa a FRED como reserva', async () => {
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: CSV_BIS, bce: null });
+    const bce = (await chamarApi()).find((b) => b.pais === 'Zona do Euro')!;
+    expect(bce).toMatchObject({ taxa_str: '2,00%', data: '2026-12-10', status: 'live' });
   });
 });
