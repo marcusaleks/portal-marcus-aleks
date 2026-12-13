@@ -44,6 +44,9 @@ export default function Home() {
   const [fedFundsFetchedAt, setFedFundsFetchedAt] = useState<string | null>(null);
   const [nextFomc, setNextFomc] = useState('17/06/2026');
   const [nextBce, setNextBce] = useState('—');
+  const [nextBoe, setNextBoe] = useState('—');
+  const [nextBoj, setNextBoj] = useState('—');
+  const [nextPboc, setNextPboc] = useState('—');
   const [bancosCentrais, setBancosCentrais] = useState<any[] | null>(null);
   const [bancosCentraisLoading, setBancosCentraisLoading] = useState(true);
   const [mesa, setMesa] = useState<MesaId>('bolsas');
@@ -134,6 +137,24 @@ export default function Home() {
     } catch (err) {
       console.error('Error fetching BCE schedule:', err);
     }
+
+    // Próximas decisões do Bank of England, Bank of Japan e PBoC (LPR),
+    // de public/boe.md, public/boj.md e public/pboc.md (calendários oficiais)
+    const calendarios: [string, string, (v: string) => void][] = [
+      ['/boe.md', '+00:00', setNextBoe],
+      ['/boj.md', '+09:00', setNextBoj],
+      ['/pboc.md', '+08:00', setNextPboc],
+    ];
+    await Promise.all(
+      calendarios.map(async ([arquivo, fuso, definir]) => {
+        try {
+          const res = await fetch(arquivo);
+          if (res.ok) definir(proximaReuniao(await res.text(), fuso));
+        } catch (err) {
+          console.error(`Error fetching ${arquivo}:`, err);
+        }
+      }),
+    );
 
     try {
       const resBancos = await fetch('/api/bancos-centrais');
@@ -347,6 +368,9 @@ export default function Home() {
                       fedFundsFetchedAt={fedFundsFetchedAt}
                       nextFomc={nextFomc}
                       nextBce={nextBce}
+                      nextBoe={nextBoe}
+                      nextBoj={nextBoj}
+                      nextPboc={nextPboc}
                       bancos={bancosCentrais}
                       loading={bancosCentraisLoading}
                     />
