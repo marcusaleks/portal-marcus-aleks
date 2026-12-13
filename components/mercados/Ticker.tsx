@@ -15,14 +15,18 @@ type TickerProps = {
     currencies: any;
     cryptos: any;
   };
+  /** true tira o IBOV da faixa (no layout em colunas o Ibovespa já tem card próprio). */
+  semIndice?: boolean;
 };
 
-export default function Ticker({ data }: TickerProps) {
+export default function Ticker({ data, semIndice = false }: TickerProps) {
   // 1. Gather all items to showcase in the ticker
   const ibovStock = data.stocks?.find(s => s.symbol === '^BVSP');
   const items: TickerItem[] = [];
 
-  if (ibovStock) {
+  if (semIndice) {
+    // Ibovespa aparece só no card dele.
+  } else if (ibovStock) {
     const isOffline = ibovStock.status === 'offline';
     items.push({
       name: 'IBOV',

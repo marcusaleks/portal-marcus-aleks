@@ -14,6 +14,8 @@ type CurvaDICardProps = {
   selicStatus?: 'loading' | 'live' | 'offline';
   selicFetchedAt?: string | null;
   nextCopom?: string;
+  /** false esconde o rodapé Selic/Copom (no layout em colunas ele fica em Juros básicos). */
+  mostrarSelic?: boolean;
 };
 
 const FALLBACK_ITEMS: DIItem[] = [
@@ -45,6 +47,7 @@ export default function CurvaDICard({
   selicStatus = 'loading',
   selicFetchedAt = null,
   nextCopom = '17/06/2026',
+  mostrarSelic = true,
 }: CurvaDICardProps) {
   const selicTimeLabel = selicFetchedAt
     ? new Date(selicFetchedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
@@ -129,6 +132,7 @@ export default function CurvaDICard({
         </tbody>
       </table>
 
+      {mostrarSelic && (<>
       {/* Divider */}
       <div className="border-t border-[#004ac6]/12 dark:border-slate-800 my-2"></div>
 
@@ -175,6 +179,7 @@ export default function CurvaDICard({
           </span>
         </div>
       </div>
+      </>)}
     </div>
   );
 }
