@@ -60,18 +60,18 @@ export default function CurvaDICard({
     : null;
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-mono shadow-sm">
+    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-sans tabular-nums shadow-sm">
       <div className="flex items-center justify-between mb-3.5">
-        <span className="text-[10px] letter-spacing-[0.1em] uppercase text-[#6a8db0] dark:text-slate-400 flex items-center gap-1.5 font-bold">
+        <span className="text-[11px] uppercase text-[#4a6a8e] dark:text-slate-400 flex items-center gap-1.5 font-bold">
           <span className="inline-block w-2.5 h-[2px] bg-[#004ac6] dark:bg-blue-500 rounded-sm"></span>
           Curva DI · Juros Futuros
         </span>
         {asOfLabel && (
           <span
-            className={`text-[9px] font-bold uppercase tracking-wider ${
+            className={`text-[11px] font-bold uppercase tracking-wider ${
               freshness === 'stale'
-                ? 'text-red-500/90 dark:text-red-400/80'
-                : 'text-emerald-600/90 dark:text-emerald-400/80'
+                ? 'text-red-700/90 dark:text-red-400/80'
+                : 'text-emerald-700/90 dark:text-emerald-400/80'
             }`}
             title={
               freshness === 'stale'
@@ -87,16 +87,16 @@ export default function CurvaDICard({
       <table className="w-full border-collapse table-fixed">
         <thead>
           <tr className="border-b border-[#004ac6]/12 dark:border-slate-800">
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 w-[35%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 w-[35%]">
               Vencimento
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
               Ontem
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[22%]">
               Hoje
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[21%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 w-[21%]">
               Var.
             </th>
           </tr>
@@ -105,22 +105,22 @@ export default function CurvaDICard({
           {diCurve.map((item, idx) => {
             const varPb = item.var_pb;
             const varColor = varPb === null || varPb === 0
-              ? 'text-[#6a8db0] dark:text-slate-500'
+              ? 'text-[#4a6a8e] dark:text-slate-400'
               : varPb > 0
-                ? 'text-emerald-600 dark:text-emerald-500'
-                : 'text-red-600 dark:text-red-500';
+                ? 'text-emerald-700 dark:text-emerald-500'
+                : 'text-red-700 dark:text-red-500';
             return (
               <tr key={idx} className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
                 <td className="py-2.5 text-left text-[11px] text-[#294c72] dark:text-slate-400 font-bold">
                   {item.label}
                 </td>
-                <td className="py-2.5 text-right text-xs text-[#6a8db0] dark:text-slate-500 font-medium">
+                <td className="py-2.5 text-right text-sm text-[#4a6a8e] dark:text-slate-400 font-medium">
                   {fmtAnterior(item.taxa_anterior)}
                 </td>
-                <td className="py-2.5 text-right text-xs text-[#04101e] dark:text-slate-200 font-bold">
+                <td className="py-2.5 text-right text-sm text-[#04101e] dark:text-slate-200 font-bold">
                   {fmtTaxa(item.taxa_str)}
                 </td>
-                <td className={`py-2.5 text-right text-xs font-bold ${varColor}`}>
+                <td className={`py-2.5 text-right text-sm font-bold ${varColor}`}>
                   {fmtVar(item.var_pb)}
                 </td>
               </tr>
@@ -135,7 +135,7 @@ export default function CurvaDICard({
       {/* Selic & Copom Info */}
       <div className="flex items-center justify-between mt-1 px-1.5">
         <div>
-          <span className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider font-bold mb-0.5 select-none flex items-center gap-1">
+          <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider font-bold mb-0.5 select-none flex items-center gap-1">
             Selic Meta
             {selicStatus === 'offline' && (
               <span
@@ -145,7 +145,7 @@ export default function CurvaDICard({
             )}
           </span>
           {selicStatus === 'loading' ? (
-            <span className="text-[13px] font-black text-[#6a8db0] dark:text-slate-500 animate-pulse">
+            <span className="text-[13px] font-black text-[#4a6a8e] dark:text-slate-400 animate-pulse">
               ...
             </span>
           ) : selicStatus === 'offline' || !selic ? (
@@ -159,7 +159,7 @@ export default function CurvaDICard({
             <span className="text-[13px] font-black text-[#004ac6] dark:text-blue-400">
               {selic}
               {selicTimeLabel && (
-                <span className="ml-1.5 text-[9px] font-bold text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider">
+                <span className="ml-1.5 text-[11px] font-bold text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider">
                   {selicTimeLabel}
                 </span>
               )}
@@ -167,7 +167,7 @@ export default function CurvaDICard({
           )}
         </div>
         <div className="text-right">
-          <span className="text-[9px] text-[#6a8db0] dark:text-slate-500 uppercase block tracking-wider font-bold mb-0.5 select-none">
+          <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase block tracking-wider font-bold mb-0.5 select-none">
             Reunião Copom
           </span>
           <span className="text-[11px] font-bold text-[#294c72] dark:text-slate-300">

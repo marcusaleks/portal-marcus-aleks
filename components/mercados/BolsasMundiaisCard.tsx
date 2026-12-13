@@ -56,26 +56,26 @@ export default function BolsasMundiaisCard({ data }: BolsasMundiaisCardProps) {
   const renderRow = (item: IndexItem, idx: number) => (
     <tr key={idx} className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
       <td className="py-1.5 pr-1 pl-0.5 text-left">
-        <span className="text-[#04101e] dark:text-slate-200 font-bold block text-xs leading-tight">
+        <span className="text-[#04101e] dark:text-slate-200 font-bold block text-sm leading-tight">
           {item.name}
         </span>
-        <span className="text-[#6a8db0] dark:text-slate-500 text-[9px] uppercase tracking-wider block mt-0.5">
+        <span className="text-[#4a6a8e] dark:text-slate-400 text-[11px] uppercase tracking-wider block mt-0.5">
           {item.symbol}
         </span>
       </td>
-      <td className="py-1.5 px-1 text-right text-xs font-bold text-[#04101e] dark:text-slate-200 align-middle">
+      <td className="py-1.5 px-1 text-right text-sm font-bold text-[#04101e] dark:text-slate-200 align-middle">
         {item.points}
       </td>
-      <td className={`py-1.5 pl-1 pr-0.5 text-right text-xs font-bold align-middle ${item.isUp ? 'text-emerald-600 dark:text-emerald-500' : 'text-red-600 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
+      <td className={`py-1.5 pl-1 pr-0.5 text-right text-sm font-bold align-middle ${item.isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
         {item.change}
       </td>
     </tr>
   );
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-mono shadow-sm">
+    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-sans tabular-nums shadow-sm">
       <div className="flex items-center justify-between mb-3.5">
-        <span className="text-[10px] letter-spacing-[0.1em] uppercase text-[#6a8db0] dark:text-slate-400 flex items-center gap-1.5 font-bold">
+        <span className="text-[11px] uppercase text-[#4a6a8e] dark:text-slate-400 flex items-center gap-1.5 font-bold">
           <span className="inline-block w-2.5 h-[2px] bg-[#004ac6] dark:bg-blue-500 rounded-sm"></span>
           Bolsas Mundiais
         </span>
@@ -84,26 +84,26 @@ export default function BolsasMundiaisCard({ data }: BolsasMundiaisCardProps) {
       <table className="w-full border-collapse table-fixed">
         <thead>
           <tr className="border-b border-[#004ac6]/12 dark:border-slate-800">
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 pr-1 pl-0.5 w-[45%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-left pb-1.5 pr-1 pl-0.5 w-[45%]">
               Índice
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 px-1 w-[30%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 px-1 w-[30%]">
               Pontos
             </th>
-            <th className="text-[9px] text-[#6a8db0] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 pl-1 pr-0.5 w-[25%]">
+            <th className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase tracking-wider text-right pb-1.5 pl-1 pr-0.5 w-[25%]">
               Var.%
             </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td colSpan={3} className="text-[#004ac6] dark:text-blue-400 text-[8px] font-bold tracking-wider uppercase pt-2 pb-1 pl-0.5 text-left">
+            <td colSpan={3} className="text-[#004ac6] dark:text-blue-400 text-[11px] font-bold tracking-wider uppercase pt-2 pb-1 pl-0.5 text-left">
               Estados Unidos
             </td>
           </tr>
           {usIndices.map(renderRow)}
           <tr>
-            <td colSpan={3} className="text-[#004ac6] dark:text-blue-400 text-[8px] font-bold tracking-wider uppercase pt-2 pb-1 pl-0.5 text-left">
+            <td colSpan={3} className="text-[#004ac6] dark:text-blue-400 text-[11px] font-bold tracking-wider uppercase pt-2 pb-1 pl-0.5 text-left">
               Global
             </td>
           </tr>

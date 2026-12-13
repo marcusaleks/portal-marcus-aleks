@@ -360,6 +360,10 @@ input[type=number] { -moz-appearance: textfield; }
 }
 
 @theme {
+  /* Tipografia de leitura (12/12/2026): Inter no texto, IBM Plex Mono só em códigos. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
   --animate-marquee: marquee 280s linear infinite;
   --animate-pulse-alert: pulse-alert 1.8s ease-in-out infinite;
 
