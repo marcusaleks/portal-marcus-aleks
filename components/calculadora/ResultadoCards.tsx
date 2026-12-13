@@ -66,10 +66,10 @@ export default function ResultadoCards({ resultado }: ResultadoCardsProps) {
             {/* Cabeçalho */}
             <div className="flex items-center justify-between">
               <div>
-                <span className={`text-xs font-black uppercase tracking-widest ${text}`}>
+                <span className={`text-sm font-black uppercase tracking-widest ${text}`}>
                   {label}{star ? " ★" : ""}
                 </span>
-                <p className="text-[10px] text-slate-600 font-bold uppercase tracking-widest mt-0.5">
+                <p className="text-[11px] text-slate-600 font-bold uppercase tracking-widest mt-0.5">
                   {desc}
                 </p>
               </div>
@@ -78,26 +78,26 @@ export default function ResultadoCards({ resultado }: ResultadoCardsProps) {
 
             {/* Valor final */}
             <div>
-              <p className="text-2xl font-black text-[#04101e] dark:text-white font-mono leading-none">
+              <p className="text-2xl font-black text-[#04101e] dark:text-white font-sans tabular-nums leading-none">
                 {formatBRL(r.valor_final)}
               </p>
-              <p className="text-xs text-slate-600 font-mono mt-1">
+              <p className="text-sm text-slate-600 font-sans tabular-nums mt-1">
                 de {formatBRL(resultado.valor_inicial)}
               </p>
             </div>
 
             {/* Retorno */}
-            <div className={`text-sm font-black font-mono ${corTendencia}`}>
+            <div className={`text-sm font-black font-sans tabular-nums ${corTendencia}`}>
               {formatPct(r.taxa_retorno)}
             </div>
 
             {/* vs SELIC */}
             {star ? (
-              <div className="text-xs font-bold text-slate-600 uppercase tracking-widest pt-1 border-t border-slate-800">
+              <div className="text-sm font-bold text-slate-600 uppercase tracking-widest pt-1 border-t border-slate-800">
                 Referência
               </div>
             ) : (
-              <div className={`flex items-center gap-1.5 text-xs font-bold pt-1 border-t border-slate-800 ${
+              <div className={`flex items-center gap-1.5 text-sm font-bold pt-1 border-t border-slate-800 ${
                 melhorSelic ? "text-emerald-400" : piorSelic ? "text-red-400" : "text-slate-500"
               }`}>
                 {melhorSelic
