@@ -27,7 +27,7 @@ export default function Ticker({ data }: TickerProps) {
     items.push({
       name: 'IBOV',
       value: isOffline ? '--' : ibovStock.regularMarketPrice.toLocaleString('pt-BR'),
-      change: isOffline ? 'Sem Conexão' : `${ibovStock.regularMarketChangePercent >= 0 ? '+' : ''}${ibovStock.regularMarketChangePercent.toFixed(2)}%`,
+      change: isOffline ? 'Sem Conexão' : `${ibovStock.regularMarketChangePercent >= 0 ? '+' : ''}${ibovStock.regularMarketChangePercent.toFixed(2).replace('.', ',')}%`,
       changeVal: isOffline ? 0 : ibovStock.regularMarketChangePercent,
       isUp: isOffline ? true : ibovStock.regularMarketChangePercent >= 0
     });
@@ -43,8 +43,8 @@ export default function Ticker({ data }: TickerProps) {
     const isOffline = s.status === 'offline';
     items.push({
       name: s.symbol,
-      value: isOffline ? '--' : `R$ ${s.regularMarketPrice.toFixed(2)}`,
-      change: isOffline ? 'Sem Conexão' : `${s.regularMarketChangePercent >= 0 ? '+' : ''}${s.regularMarketChangePercent.toFixed(2)}%`,
+      value: isOffline ? '--' : `R$ ${s.regularMarketPrice.toFixed(2).replace('.', ',')}`,
+      change: isOffline ? 'Sem Conexão' : `${s.regularMarketChangePercent >= 0 ? '+' : ''}${s.regularMarketChangePercent.toFixed(2).replace('.', ',')}%`,
       changeVal: isOffline ? 0 : s.regularMarketChangePercent,
       isUp: isOffline ? true : s.regularMarketChangePercent >= 0
     });
@@ -59,15 +59,15 @@ export default function Ticker({ data }: TickerProps) {
         {repeatedItems.map((item, idx) => (
           <div
             key={idx}
-            className="inline-flex items-center gap-2 px-6 border-r border-[#004ac6]/15 dark:border-slate-800 font-mono text-xs"
+            className="inline-flex items-center gap-2 px-6 border-r border-[#004ac6]/15 dark:border-slate-800 font-sans tabular-nums text-sm"
           >
-            <span className="text-[#6a8db0] dark:text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+            <span className="text-[#4a6a8e] dark:text-slate-400 font-mono font-bold uppercase tracking-wider text-[11px]">
               {item.name}
             </span>
             <span className="text-[#04101e] dark:text-slate-200 font-bold">
               {item.value}
             </span>
-            <span className={`font-semibold ${item.isUp ? 'text-emerald-600 dark:text-emerald-500' : 'text-red-600 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
+            <span className={`font-semibold ${item.isUp ? 'text-emerald-700 dark:text-emerald-500' : 'text-red-700 dark:text-red-500'} ${pctAlertClass(item.changeVal)}`}>
               {item.change}
             </span>
           </div>
