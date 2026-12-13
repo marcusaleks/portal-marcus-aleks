@@ -310,10 +310,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       fetchYahooIndex('GC=F', 2650.0, 0.35).then(data => ({ key: 'OURO', ...data })),
       fetchYahooIndex('SI=F', 31.2, 0.52).then(data => ({ key: 'PRATA', ...data })),
       fetchYahooIndex('HG=F', 4.25, 0.18).then(data => ({ key: 'COBRE', ...data })),
-      fetchYahooIndex('CL=F', 71.5, -0.67).then(data => ({ key: 'PETROLEO_WTI', ...data })),
-      // Minério de ferro 62% Fe CFR China (futuro da SGX/CME, referência de
-      // mercado), em USD por tonelada métrica, via Yahoo Finance como os demais.
-      fetchYahooIndex('TIO=F', 105.0, 0.0).then(data => ({ key: 'MINERIO_FERRO', ...data }))
+      fetchYahooIndex('CL=F', 71.5, -0.67).then(data => ({ key: 'PETROLEO_WTI', ...data }))
     ]);
 
     const lseUsdPromise = Promise.all([

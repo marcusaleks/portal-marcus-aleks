@@ -48,6 +48,20 @@ interface InflationItem {
   data_obs: string | null;    // ISO data/mês de referência da observação
 }
 
+// Minério de ferro: preço global mensal do FMI (Primary Commodity Prices),
+// publicado na FRED como PIORECRUSDM (USD por tonelada métrica). Não há fonte
+// diária gratuita e confiável; a cotação diária do Yahoo (TIO=F) veio com
+// preço e variação incoerentes em 13/12/2026 e foi descartada.
+interface CommodityMensal {
+  series_id: string;
+  label: string;
+  unidade: string;
+  valor: number | null;
+  valor_anterior: number | null;
+  var_pct: number | null;     // variação sobre o mês anterior, em %
+  data_obs: string | null;    // ISO do mês de referência (YYYY-MM-01)
+}
+
 interface TreasuriesData {
   source: string;
   last_updated: string;
@@ -55,6 +69,7 @@ interface TreasuriesData {
   items: TreasuryItem[];
   spread_10a_2a_pb: number | null; // DGS10 - DGS2, em pontos-base
   inflation: InflationItem[];
+  minerio_ferro?: CommodityMensal;
 }
 
 function fetchJson(url: string): Promise<any> {
@@ -98,6 +113,36 @@ async function fetchSeries(seriesId: string): Promise<{ data_obs: string; taxa: 
   return obs
     .map((o: any) => ({ data_obs: o.date, taxa: parseValue(o.value) }))
     .filter((o: any) => o.taxa !== null) as { data_obs: string; taxa: number }[];
+}
+
+async function fetchMinerioFerro(): Promise<CommodityMensal> {
+  const url = `https://api.stlouisfed.org/fred/series/observations?series_id=PIORECRUSDM&api_key=${FRED_API_KEY}&file_type=json&sort_order=desc&limit=3`;
+  const json = await fetchJson(url);
+  const obs = json?.observations;
+  if (!Array.isArray(obs)) throw new Error("payload inesperado para PIORECRUSDM");
+  const valid = obs
+    .map((o: any) => ({ data_obs: o.date, valor: parseValue(o.value) }))
+    .filter((o: any) => o.valor !== null) as { data_obs: string; valor: number }[];
+  if (valid.length === 0) throw new Error("PIORECRUSDM sem observações");
+  const [atual, anterior] = valid;
+  return {
+    series_id: "PIORECRUSDM",
+    label: "Minério de ferro (FMI, mensal)",
+    unidade: "USD/t",
+    valor: atual.valor,
+    valor_anterior: anterior?.valor ?? null,
+    var_pct: anterior ? ((atual.valor - anterior.valor) / anterior.valor) * 100 : null,
+    data_obs: atual.data_obs,
+  };
+}
+
+/** Em falha, mantém o valor do minério que já estava no arquivo. */
+function minerioAnterior(): CommodityMensal | undefined {
+  try {
+    return JSON.parse(fs.readFileSync(OUTPUT_PATH, "utf-8"))?.minerio_ferro;
+  } catch {
+    return undefined;
+  }
 }
 
 async function fetchLatestInflation(
@@ -219,6 +264,14 @@ async function main() {
     }
   }
 
+  let minerio: CommodityMensal | undefined;
+  try {
+    minerio = await fetchMinerioFerro();
+  } catch (err: any) {
+    console.warn(`⚠️  Falha ao buscar PIORECRUSDM: ${err.message}`);
+    minerio = minerioAnterior();
+  }
+
   const output: TreasuriesData = {
     source: "https://fred.stlouisfed.org/ (FRED API)",
     last_updated: new Date().toISOString(),
@@ -226,6 +279,7 @@ async function main() {
     items,
     spread_10a_2a_pb: spread10a2aPb,
     inflation,
+    ...(minerio ? { minerio_ferro: minerio } : {}),
   };
 
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2), "utf-8");
@@ -238,6 +292,7 @@ async function main() {
   inflation.forEach((i) => {
     console.log(`   ${i.label}: ${i.valor_str}%`);
   });
+  if (minerio) console.log(`   ${minerio.label}: US$ ${minerio.valor?.toFixed(2)} (${minerio.data_obs})`);
 }
 
 main().catch((err) => {

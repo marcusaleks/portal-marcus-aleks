@@ -49,10 +49,22 @@ export default function MetaisCard({ data }: MetaisCardProps) {
     getMetalData('PRATA', 'Prata', 'XAG/USD · oz', 31.2, 0.52),
     getMetalData('COBRE', 'Cobre', 'USD/lb', 4.25, 0.18),
     getMetalData('PETROLEO_WTI', 'Petróleo (WTI)', 'USD/barril', 71.5, -0.67),
-    getMetalData('MINERIO_FERRO', 'Minério de ferro', 'USD/t · 62% Fe', 105.0, 0.0),
   ];
 
   const isMetalsOffline = data?.metalsOffline ?? false;
+
+  // Minério de ferro: preço global mensal do FMI (via FRED, gravado em
+  // public/data/treasuries.json pela rotina diária). Por ser mensal, a
+  // variação é sobre o mês anterior e não pulsa como as cotações do dia.
+  const minerio = data?.treasuries?.minerio_ferro;
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const mesRef = (iso?: string | null) => {
+    if (!iso) return '';
+    const [a, m] = iso.split('-');
+    return `${MESES[Number(m) - 1]}/${a.slice(2)}`;
+  };
+  const minerioOk = typeof minerio?.valor === 'number';
+  const minerioVar = typeof minerio?.var_pct === 'number' ? minerio.var_pct : null;
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-sans tabular-nums shadow-sm">
@@ -107,6 +119,34 @@ export default function MetaisCard({ data }: MetaisCardProps) {
               </td>
             </tr>
           ))}
+          <tr className="border-b border-[#004ac6]/08 dark:border-slate-800/40 last:border-none">
+            <td className="py-2 pr-1 pl-0.5 text-left">
+              <span className="text-[#04101e] dark:text-slate-200 font-bold block text-sm leading-tight">
+                Minério de ferro
+              </span>
+              <span
+                className="text-[#4a6a8e] dark:text-slate-400 text-[11px] uppercase tracking-wider block mt-0.5"
+                title="Preço global do minério de ferro, média mensal (FMI, Primary Commodity Prices, série PIORECRUSDM na FRED)"
+              >
+                USD/t · FMI {minerioOk ? mesRef(minerio.data_obs) : ''}
+              </span>
+            </td>
+            <td className="py-2 px-1 text-right text-sm font-bold text-[#04101e] dark:text-slate-200 align-middle">
+              {minerioOk ? `$ ${minerio.valor.toFixed(2).replace('.', ',')}` : '--'}
+            </td>
+            <td
+              className={`py-2 pl-1 pr-0.5 text-right text-sm font-bold align-middle ${
+                minerioVar === null
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : minerioVar >= 0
+                    ? 'text-emerald-700 dark:text-emerald-500'
+                    : 'text-red-700 dark:text-red-500'
+              }`}
+              title="Variação sobre o mês anterior (dado mensal; não pulsa como as cotações do dia)"
+            >
+              {minerioVar === null ? '—' : `${minerioVar >= 0 ? '+' : ''}${minerioVar.toFixed(2).replace('.', ',')}% m/m`}
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
