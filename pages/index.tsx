@@ -11,12 +11,20 @@ import CambioCriptoCard from '../components/mercados/CambioCriptoCard';
 import MetaisCard from '../components/mercados/MetaisCard';
 import CurvaDICard from '../components/mercados/CurvaDICard';
 import TreasuriesCard from '../components/mercados/TreasuriesCard';
-import BancosCentraisCard from '../components/mercados/BancosCentraisCard';
+import JurosBasicosCard from '../components/mercados/JurosBasicosCard';
 import WatchlistLSECard from '../components/mercados/WatchlistLSECard';
 import FearGreedCard from '../components/mercados/FearGreedCard';
 import NextTradingDayCard from '../components/mercados/NextTradingDayCard';
 import MaioresMovimentosCard from '../components/mercados/MaioresMovimentosCard';
 import FerramentasCard from '../components/mercados/FerramentasCard';
+
+// Proposta de layout "mesas": três colunas por assunto no computador, abas no celular.
+type MesaId = 'bolsas' | 'juros' | 'moedas';
+const MESAS: { id: MesaId; curto: string; titulo: string; descricao: string }[] = [
+  { id: 'bolsas', curto: 'Bolsas', titulo: 'Bolsas', descricao: 'Ibovespa, maiores movimentos e índices do mundo' },
+  { id: 'juros', curto: 'Juros', titulo: 'Juros', descricao: 'Taxas básicas, curvas de juros e ETFs de títulos' },
+  { id: 'moedas', curto: 'Moedas', titulo: 'Moedas, commodities e agenda', descricao: 'Câmbio, cripto, metais, petróleo e feriados' },
+];
 
 export default function Home() {
   const [data, setData] = useState<any>(null);
@@ -36,6 +44,7 @@ export default function Home() {
   const [nextFomc, setNextFomc] = useState('17/06/2026');
   const [bancosCentrais, setBancosCentrais] = useState<any[] | null>(null);
   const [bancosCentraisLoading, setBancosCentraisLoading] = useState(true);
+  const [mesa, setMesa] = useState<MesaId>('bolsas');
 
   const fetchData = async () => {
     let json: any = null;
@@ -300,45 +309,78 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Ticker Banner */}
-          <Ticker data={displayData} />
+          {/* Ticker Banner (sem o IBOV, que tem card próprio) */}
+          <Ticker data={displayData} semIndice />
 
-          {/* Dash Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 p-2">
-            
-            {/* Column 1: Ibov */}
-            <IbovespaCard ibovData={ibovStock} ibovIntraday={displayData.ibovIntraday} />
+          {/* Abas: no celular e no tablet mostra uma mesa por vez */}
+          <nav className="lg:hidden grid grid-cols-3 gap-1 p-2 pb-0 select-none" aria-label="Escolher assunto">
+            {MESAS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMesa(m.id)}
+                aria-pressed={mesa === m.id}
+                className={`rounded-md px-2 py-2 text-sm font-bold transition-colors cursor-pointer ${
+                  mesa === m.id
+                    ? 'bg-[#004ac6] text-white dark:bg-blue-600'
+                    : 'bg-[#f5f9ff] text-[#294c72] border border-[#004ac6]/15 dark:bg-slate-950 dark:text-slate-300 dark:border-slate-800'
+                }`}
+              >
+                {m.curto}
+              </button>
+            ))}
+          </nav>
 
-            {/* Column 2: Bolsas Mundiais */}
-            <BolsasMundiaisCard data={displayData} />
+          {/* Três mesas: cada informação aparece uma vez só */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 p-2 lg:p-3 items-start">
+            {MESAS.map((m) => (
+              <section
+                key={m.id}
+                className={`${mesa === m.id ? 'flex' : 'hidden'} lg:flex flex-col gap-2 min-w-0`}
+                aria-labelledby={`mesa-${m.id}`}
+              >
+                <header className="px-1 pt-1 pb-1.5 border-b-2 border-[#004ac6] dark:border-blue-500 select-none">
+                  <h2 id={`mesa-${m.id}`} className="text-lg font-bold text-[#04101e] dark:text-slate-100 leading-tight">
+                    {m.titulo}
+                  </h2>
+                  <p className="text-[13px] text-[#4a6a8e] dark:text-slate-400">{m.descricao}</p>
+                </header>
 
-            {/* Column 3: Cambio & Cripto */}
-            <CambioCriptoCard data={displayData} />
+                {m.id === 'bolsas' && (
+                  <>
+                    <IbovespaCard ibovData={ibovStock} ibovIntraday={displayData.ibovIntraday} />
+                    <MaioresMovimentosCard data={displayData} />
+                    <BolsasMundiaisCard data={displayData} />
+                    <FearGreedCard data={displayData} />
+                  </>
+                )}
 
-            {/* Column 1: Metais & Commodities (Row 2) */}
-            <MetaisCard data={displayData} />
+                {m.id === 'juros' && (
+                  <>
+                    <JurosBasicosCard
+                      selic={selic}
+                      selicStatus={selicStatus}
+                      nextCopom={nextCopom}
+                      fedFunds={fedFunds}
+                      nextFomc={nextFomc}
+                      bancos={bancosCentrais}
+                      loading={bancosCentraisLoading}
+                    />
+                    <CurvaDICard data={displayData} mostrarSelic={false} />
+                    <TreasuriesCard data={displayData} mostrarFedFunds={false} />
+                    <WatchlistLSECard data={displayData} />
+                  </>
+                )}
 
-            {/* Column 2: Curva DI (Row 2) */}
-            <CurvaDICard data={displayData} selic={selic} selicStatus={selicStatus} selicFetchedAt={selicFetchedAt} nextCopom={nextCopom} />
-
-            {/* Column 3: Treasuries & Fed (Row 2) */}
-            <TreasuriesCard data={displayData} fedFunds={fedFunds} fedFundsStatus={fedFundsStatus} fedFundsFetchedAt={fedFundsFetchedAt} nextFomc={nextFomc} />
-
-            {/* Column 1: Maiores Movimentos (Row 3) */}
-            <MaioresMovimentosCard data={displayData} />
-
-            {/* Column 2: Bancos Centrais (Row 3) */}
-            <BancosCentraisCard bancos={bancosCentrais} loading={bancosCentraisLoading} />
-
-            {/* Column 3: UCITS LSE/USD (Row 3) */}
-            <WatchlistLSECard data={displayData} />
-
-            {/* Column 1: Medo & Ganância (Row 4) */}
-            <FearGreedCard data={displayData} />
-
-            {/* Column 2: Próximos Feriados · Bolsas (Row 4) */}
-            <NextTradingDayCard />
-
+                {m.id === 'moedas' && (
+                  <>
+                    <CambioCriptoCard data={displayData} />
+                    <MetaisCard data={displayData} />
+                    <NextTradingDayCard />
+                  </>
+                )}
+              </section>
+            ))}
           </div>
 
           {/* Section Divider */}

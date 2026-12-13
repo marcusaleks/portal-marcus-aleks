@@ -23,6 +23,8 @@ type TreasuriesCardProps = {
   fedFundsStatus?: 'loading' | 'live' | 'offline';
   fedFundsFetchedAt?: string | null;
   nextFomc?: string;
+  /** false esconde o rodapé Fed Funds/FOMC (no layout em colunas ele fica em Juros básicos). */
+  mostrarFedFunds?: boolean;
 };
 
 const FALLBACK_ITEMS: TreasuryItem[] = [
@@ -65,6 +67,7 @@ export default function TreasuriesCard({
   fedFundsStatus = 'loading',
   fedFundsFetchedAt = null,
   nextFomc = '17/06/2026',
+  mostrarFedFunds = true,
 }: TreasuriesCardProps) {
   const fedFundsTimeLabel = fedFundsFetchedAt
     ? new Date(fedFundsFetchedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' })
@@ -198,6 +201,7 @@ export default function TreasuriesCard({
         </div>
       </div>
 
+      {mostrarFedFunds && (<>
       {/* Divider */}
       <div className="border-t border-[#004ac6]/12 dark:border-slate-800 my-2"></div>
 
@@ -244,6 +248,7 @@ export default function TreasuriesCard({
           </span>
         </div>
       </div>
+      </>)}
     </div>
   );
 }
