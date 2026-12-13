@@ -6,6 +6,26 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [1.7.0] — 2026-12-13
+
+### Added
+
+- **Datas das próximas decisões de juros** do BCE, Banco da Inglaterra, Banco do Japão e PBoC na tabela de juros, tiradas dos calendários oficiais (`public/bce.md`, `public/boe.md`, `public/boj.md`, `public/pboc.md`). Para o PBoC, a data é a divulgação mensal da LPR (dia 20, adiada em fim de semana ou feriado na China) (#281).
+- **Minério de ferro** em Metais & Commodities: preço global mensal do FMI (série `PIORECRUSDM` na FRED), buscado pela rotina diária de dados, com variação sobre o mês anterior e sem pulsar (#281).
+
+### Changed
+
+- **Legibilidade:** fonte Inter, tamanhos maiores e mais contraste em todos os cards (#281).
+- **Layout em três mesas** (Bolsas; Juros; Moedas, commodities e agenda), com abas no celular. O Ibovespa sai da faixa de cotações e aparece só no próprio card (#281).
+- **Tabela "Juros básicos"** reúne Selic, Fed e os demais bancos centrais e substitui o card Bancos Centrais; os avisos de fonte fora do ar, hora da leitura e dado desatualizado que ficavam nos rodapés da Curva DI e dos Treasuries vão para ela (#281).
+- **Copom 2027** conferido no Comunicado BCB nº 45.452 (#281).
+
+### Fixed
+
+- **BCE sem taxa em produção** (#281): a taxa de depósito passa a vir do ECB Data Portal (oficial, sem chave), com a FRED como reserva. Antes dependia da `FRED_API_KEY`, que não existe no ambiente da Vercel.
+
+---
+
 ## [1.6.0] — 2026-12-11
 
 > **Registro de recuperação.** Entre a 1.5.0 (22/07/2026) e esta versão, as mudanças entraram direto na `main` sem release nem entrada neste CHANGELOG. Esta seção registra de uma vez tudo o que entrou nesse período, a partir dos PRs mergeados. As tags que faltam entre `v1.3.2` e esta versão não foram criadas retroativamente, porque não há como marcar com certeza onde cada versão começou; a partir da `v1.6.0`, tag e CHANGELOG andam juntos. O #267 entrou direto na `main` em 11/12/2026, sem registro, e fica registrado aqui.
