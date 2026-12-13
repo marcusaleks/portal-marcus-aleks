@@ -12,6 +12,7 @@ import MetaisCard from '../components/mercados/MetaisCard';
 import CurvaDICard from '../components/mercados/CurvaDICard';
 import TreasuriesCard from '../components/mercados/TreasuriesCard';
 import JurosBasicosCard from '../components/mercados/JurosBasicosCard';
+import { proximaReuniao } from '../lib/proximaReuniao';
 import WatchlistLSECard from '../components/mercados/WatchlistLSECard';
 import FearGreedCard from '../components/mercados/FearGreedCard';
 import NextTradingDayCard from '../components/mercados/NextTradingDayCard';
@@ -42,6 +43,7 @@ export default function Home() {
   const [fedFundsStatus, setFedFundsStatus] = useState<'loading' | 'live' | 'offline'>('loading');
   const [fedFundsFetchedAt, setFedFundsFetchedAt] = useState<string | null>(null);
   const [nextFomc, setNextFomc] = useState('17/06/2026');
+  const [nextBce, setNextBce] = useState('—');
   const [bancosCentrais, setBancosCentrais] = useState<any[] | null>(null);
   const [bancosCentraisLoading, setBancosCentraisLoading] = useState(true);
   const [mesa, setMesa] = useState<MesaId>('bolsas');
@@ -88,23 +90,7 @@ export default function Home() {
     try {
       const resCopom = await fetch('/copom.md');
       if (resCopom.ok) {
-        const text = await resCopom.text();
-        const lines = text.split('\n');
-        let nextDate = 'A definir';
-        const now = Date.now();
-        for (const line of lines) {
-          const match = line.match(/\|\s*([^|]+)\s*\|\s*(\d{2}\/\d{2}\/\d{4})\s*\|/);
-          if (match && !match[1].includes('Reunião |')) {
-             const dateStr = match[2].trim();
-             const [day, month, year] = dateStr.split('/');
-             const timestamp = new Date(`${year}-${month}-${day}T23:59:59-03:00`).getTime();
-             if (timestamp >= now) {
-                nextDate = dateStr;
-                break;
-             }
-          }
-        }
-        setNextCopom(nextDate);
+        setNextCopom(proximaReuniao(await resCopom.text(), '-03:00'));
       }
     } catch (err) {
       console.error('Error fetching COPOM schedule:', err);
@@ -133,26 +119,20 @@ export default function Home() {
     try {
       const resFomc = await fetch('/fomc.md');
       if (resFomc.ok) {
-        const text = await resFomc.text();
-        const lines = text.split('\n');
-        let nextDate = 'A definir';
-        const now = Date.now();
-        for (const line of lines) {
-          const match = line.match(/\|\s*([^|]+)\s*\|\s*(\d{2}\/\d{2}\/\d{4})\s*\|/);
-          if (match && !match[1].includes('Reunião |')) {
-             const dateStr = match[2].trim();
-             const [day, month, year] = dateStr.split('/');
-             const timestamp = new Date(`${year}-${month}-${day}T23:59:59-04:00`).getTime();
-             if (timestamp >= now) {
-                nextDate = dateStr;
-                break;
-             }
-          }
-        }
-        setNextFomc(nextDate);
+        setNextFomc(proximaReuniao(await resFomc.text(), '-04:00'));
       }
     } catch (err) {
       console.error('Error fetching FOMC schedule:', err);
+    }
+
+    // Próxima reunião do BCE, de public/bce.md (calendário oficial do BCE)
+    try {
+      const resBce = await fetch('/bce.md');
+      if (resBce.ok) {
+        setNextBce(proximaReuniao(await resBce.text(), '+01:00'));
+      }
+    } catch (err) {
+      console.error('Error fetching BCE schedule:', err);
     }
 
     try {
@@ -360,9 +340,13 @@ export default function Home() {
                     <JurosBasicosCard
                       selic={selic}
                       selicStatus={selicStatus}
+                      selicFetchedAt={selicFetchedAt}
                       nextCopom={nextCopom}
                       fedFunds={fedFunds}
+                      fedFundsStatus={fedFundsStatus}
+                      fedFundsFetchedAt={fedFundsFetchedAt}
                       nextFomc={nextFomc}
+                      nextBce={nextBce}
                       bancos={bancosCentrais}
                       loading={bancosCentraisLoading}
                     />

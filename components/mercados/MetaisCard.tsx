@@ -49,6 +49,7 @@ export default function MetaisCard({ data }: MetaisCardProps) {
     getMetalData('PRATA', 'Prata', 'XAG/USD · oz', 31.2, 0.52),
     getMetalData('COBRE', 'Cobre', 'USD/lb', 4.25, 0.18),
     getMetalData('PETROLEO_WTI', 'Petróleo (WTI)', 'USD/barril', 71.5, -0.67),
+    getMetalData('MINERIO_FERRO', 'Minério de ferro', 'USD/t · 62% Fe', 105.0, 0.0),
   ];
 
   const isMetalsOffline = data?.metalsOffline ?? false;
