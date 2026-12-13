@@ -28,6 +28,9 @@ type JurosBasicosCardProps = {
   fedFundsFetchedAt?: string | null;
   nextFomc: string;
   nextBce?: string;
+  nextBoe?: string;
+  nextBoj?: string;
+  nextPboc?: string;
   bancos: BancoCentralItem[] | null;
   loading: boolean;
 };
@@ -40,6 +43,7 @@ type Linha = {
   taxa: string | null;
   estado: Estado;
   proxima: string;
+  dicaProxima?: string;
   hora?: string | null;
   dica?: string;
   destaque?: boolean;
@@ -81,6 +85,9 @@ export default function JurosBasicosCard({
   fedFundsFetchedAt = null,
   nextFomc,
   nextBce = '—',
+  nextBoe = '—',
+  nextBoj = '—',
+  nextPboc = '—',
   bancos,
   loading,
 }: JurosBasicosCardProps) {
@@ -99,7 +106,22 @@ export default function JurosBasicosCard({
     },
     ...lista.map((b): Linha => {
       const ehFed = b.banco === 'Federal Reserve';
-      const ehBce = b.banco.startsWith('BCE');
+      const ehPboc = b.banco.startsWith('PBoC');
+      // Próxima data de decisão de cada banco, dos calendários oficiais em public/*.md
+      const proxima = ehFed
+        ? nextFomc
+        : b.banco.startsWith('BCE')
+          ? nextBce
+          : b.banco === 'Bank of England'
+            ? nextBoe
+            : b.banco === 'Bank of Japan'
+              ? nextBoj
+              : ehPboc
+                ? nextPboc
+                : '—';
+      const dicaProxima = ehPboc
+        ? 'O PBoC não divulga reuniões: a LPR sai todo dia 20 (adiada se cair em fim de semana ou feriado na China)'
+        : 'Próxima decisão de juros, pelo calendário oficial do banco central';
 
       // O Fed usa a mesma fonte do antigo rodapé dos Treasuries (faixa-alvo
       // oficial, com hora da leitura). Se ela cair, vale o que veio da API
@@ -110,7 +132,8 @@ export default function JurosBasicosCard({
           pais: b.pais,
           taxa: fedFunds,
           estado: estadoFonte(fedFundsStatus, fedFunds),
-          proxima: nextFomc,
+          proxima,
+          dicaProxima,
           hora: fmtHora(fedFundsFetchedAt),
           dica: fedFundsStatus === 'offline' ? 'Indisponível: última cotação não pôde ser obtida da FRED' : 'Faixa-alvo oficial do Fed',
         };
@@ -127,7 +150,8 @@ export default function JurosBasicosCard({
         pais: b.pais,
         taxa: b.taxa_str,
         estado,
-        proxima: ehFed ? nextFomc : ehBce ? nextBce : '—',
+        proxima,
+        dicaProxima,
         dica:
           estado === 'desatualizado'
             ? `Desatualizado: última observação em ${fmtData(b.data)}`
@@ -202,7 +226,12 @@ export default function JurosBasicosCard({
                   </span>
                 )}
               </td>
-              <td className="py-2 pl-2 pr-1 text-right text-sm whitespace-nowrap text-[#294c72] dark:text-slate-300">{l.proxima}</td>
+              <td
+                className="py-2 pl-2 pr-1 text-right text-sm whitespace-nowrap text-[#294c72] dark:text-slate-300"
+                title={l.dicaProxima}
+              >
+                {l.proxima}
+              </td>
             </tr>
           ))}
         </tbody>
