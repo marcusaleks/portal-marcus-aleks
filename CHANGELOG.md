@@ -8,13 +8,17 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+---
+
+## [1.7.1] — 2026-12-14
+
 ### Fixed
 
-- **Cotações da B3 paradas no fallback estático:** o plano grátis da BRAPI aceita só 1 ativo por requisição, e o lote de 18 símbolos passou a voltar erro 400 quando acabou o teste do plano Pro. Ações, FIIs e Ibovespa passam a vir do Yahoo Finance (`.SA`, sem chave, atraso típico de ~15 min); a BRAPI fica só como reserva do Ibovespa, 1 requisição quando o Yahoo falha.
+- **Cotações da B3 paradas no fallback estático:** o plano grátis da BRAPI aceita só 1 ativo por requisição, e o lote de 18 símbolos passou a voltar erro 400 quando acabou o teste do plano Pro. Ações, FIIs e Ibovespa passam a vir do Yahoo Finance (`.SA`, sem chave, atraso típico de ~15 min); a BRAPI fica só como reserva do Ibovespa, 1 requisição quando o Yahoo falha (#287).
 
 ### Changed
 
-- **Cache de `/api/market`** segue o pregão da B3: 5 min das 10h às 18h30 de Brasília em dia útil, até 60 min fora disso, sem passar da abertura do dia; fins de semana e dias "Fechado" de `public/feriados-b3.md` ficam com 60 min. Antes eram 15 min fixos (`lib/cotacoesB3.ts`).
+- **Cache de `/api/market`** segue o pregão da B3: 5 min das 10h às 18h30 de Brasília em dia útil, até 60 min fora disso, sem passar da abertura do dia; fins de semana e dias "Fechado" de `public/feriados-b3.md` ficam com 60 min. Antes eram 15 min fixos (`lib/cotacoesB3.ts`, #287).
 
 ---
 
