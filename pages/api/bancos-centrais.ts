@@ -45,6 +45,17 @@ function fmtPct(v: number): string {
 // England via IADB (Interactive Statistical Database), é a série diária
 // correta do Bank Rate. Não tem API JSON — retorna CSV, sem necessidade
 // de chave.
+//
+// O IADB às vezes demora ou recusa pedidos sem User-Agent.
+// Antes, qualquer falha aqui deixava o Reino Unido como "—" e o CDN guardava
+// essa resposta por até 15 min. Agora: User-Agent identificado, prazo maior
+// e, se ainda falhar, a Bank Rate do BIS como reserva.
+const BOE_TIMEOUT_MS = 6000;
+const BOE_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (compatible; portal-marcus-aleks/1.0; +https://marcus.aleks.nom.br)',
+  Accept: 'text/csv,text/plain,*/*',
+};
+
 function todayDDMonYYYY(offsetDays: number): string {
   const d = new Date();
   d.setDate(d.getDate() - offsetDays);
@@ -58,7 +69,7 @@ async function fetchBoeBankRate(): Promise<{ data: string; valor: number } | nul
     const dateFrom = todayDDMonYYYY(15);
     const dateTo = todayDDMonYYYY(0);
     const url = `https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=${dateFrom}&Dateto=${dateTo}&SeriesCodes=IUDBEDR&CSVF=TT&UsingCodes=Y&VPD=Y`;
-    const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    const r = await fetch(url, { headers: BOE_HEADERS, signal: AbortSignal.timeout(BOE_TIMEOUT_MS) });
     if (!r.ok) throw new Error(`BoE HTTP ${r.status}`);
     const text = await r.text();
 
@@ -84,21 +95,21 @@ async function fetchBoeBankRate(): Promise<{ data: string; valor: number } | nul
 }
 
 export default async function handler(_req: NextApiRequest, res: NextApiResponse<Payload>) {
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-
   const agora = new Date();
   const fetched_at = agora.toISOString();
   // Nenhuma fonte depende mais da chave da FRED: Fed (via NY Fed), BCE (ECB
   // Data Portal), BoE e BIS respondem sem ela. A FRED só entra como reserva.
   const fredKey = process.env.FRED_API_KEY;
 
-  const [fed, ecbOficial, boe, bis] = await Promise.all([
+  const [fed, ecbOficial, boeOficial, bis] = await Promise.all([
     fetchFaixaFedFunds(fredKey).catch(() => null),
     fetchTaxaBce(),
     fetchBoeBankRate(),
     fetchTaxasBis(),
   ]);
   const ecb = ecbOficial ?? (await fetchLatest('ECBDFR', fredKey));
+  // Reserva do Reino Unido: Bank Rate do BIS (publica com alguns dias de atraso).
+  const boe = boeOficial ?? bis.GB ?? null;
 
   const item = (pais: string, banco: string, taxa_str: string | null, data: string | null): BancoCentralItem => ({
     pais,
@@ -116,6 +127,14 @@ export default async function handler(_req: NextApiRequest, res: NextApiResponse
     item('Japão', 'Bank of Japan', bis.JP ? fmtPct(bis.JP.valor) : null, bis.JP?.data ?? null),
     item('China', 'PBoC (LPR 1 ano)', bis.CN ? fmtPct(bis.CN.valor) : null, bis.CN?.data ?? null),
   ];
+
+  // Resposta completa fica 5 min no CDN. Se alguma fonte caiu, só 1 min,
+  // para a tabela se recuperar logo em vez de mostrar "—" por até 15 min.
+  const algumOffline = bancos.some((b) => b.status === 'offline');
+  res.setHeader(
+    'Cache-Control',
+    algumOffline ? 'public, s-maxage=60, stale-while-revalidate=60' : 'public, s-maxage=300, stale-while-revalidate=600',
+  );
 
   return res.status(200).json({ fetched_at, bancos });
 }
