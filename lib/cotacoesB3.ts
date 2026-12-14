@@ -126,8 +126,12 @@ export function cotacaoDoYahoo(
   if (typeof anterior !== 'number' || anterior <= 0) return null;
 
   const variacao = preco - anterior;
-  const maxima = typeof meta.regularMarketDayHigh === 'number' ? meta.regularMarketDayHigh : null;
-  const minima = typeof meta.regularMarketDayLow === 'number' ? meta.regularMarketDayLow : null;
+  // Antes da abertura o Yahoo devolve máxima, mínima e volume do dia como 0
+  // (visto na prévia de 14/12/2026). 0 vira null para os cards não
+  // mostrarem zero como se fosse dado.
+  const positivo = (v: unknown) => (typeof v === 'number' && v > 0 ? v : null);
+  const maxima = positivo(meta.regularMarketDayHigh);
+  const minima = positivo(meta.regularMarketDayLow);
   const hora = typeof meta.regularMarketTime === 'number'
     ? new Date(meta.regularMarketTime * 1000).toISOString()
     : null;
@@ -144,7 +148,7 @@ export function cotacaoDoYahoo(
     regularMarketChange: variacao,
     regularMarketChangePercent: (variacao / anterior) * 100,
     regularMarketTime: hora,
-    regularMarketVolume: typeof meta.regularMarketVolume === 'number' ? meta.regularMarketVolume : null,
+    regularMarketVolume: positivo(meta.regularMarketVolume),
     regularMarketPreviousClose: anterior,
     regularMarketOpen: null,
     logourl: info.logo,

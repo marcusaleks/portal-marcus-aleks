@@ -73,6 +73,17 @@ describe('cotacaoDoYahoo', () => {
     expect(q!.longName).toBe('Petrobras PN');
   });
 
+  test('máxima, mínima e volume zerados antes da abertura viram null', () => {
+    const q = cotacaoDoYahoo('PETR4', chart(
+      { regularMarketPrice: 33, regularMarketDayHigh: 0, regularMarketDayLow: 0, regularMarketVolume: 0 },
+      [32, 33]
+    ), info);
+    expect(q!.regularMarketDayHigh).toBeNull();
+    expect(q!.regularMarketDayLow).toBeNull();
+    expect(q!.regularMarketDayRange).toBeNull();
+    expect(q!.regularMarketVolume).toBeNull();
+  });
+
   test('sem série usa chartPreviousClose', () => {
     const q = cotacaoDoYahoo('PETR4', chart({ regularMarketPrice: 11, chartPreviousClose: 10 }, []), info);
     expect(q!.regularMarketChangePercent).toBeCloseTo(10);
