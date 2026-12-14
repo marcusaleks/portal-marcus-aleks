@@ -73,3 +73,46 @@ export async function fetchTaxasBis(): Promise<Partial<Record<PaisBis, Observaca
     return {};
   }
 }
+
+// ---- BCE: taxa da facilidade de depósito, direto do BCE ----
+//
+// Antes vinha só da FRED (ECBDFR), que exige FRED_API_KEY; sem a chave no
+// ambiente da Vercel o BCE aparecia sempre como "—". O ECB Data Portal é a
+// fonte oficial, pública e sem chave. A FRED fica como reserva.
+
+const BCE_URL =
+  'https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&detail=dataonly&format=csvdata';
+
+function separarCsv(linha: string): string[] {
+  return linha.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+}
+
+/** Lê o CSV do ECB Data Portal e devolve a observação mais recente. */
+export function parseBceCsv(csv: string): Observacao | null {
+  const linhas = csv.trim().split(/\r?\n/);
+  const cab = separarCsv(linhas.shift() ?? '');
+  const iData = cab.indexOf('TIME_PERIOD');
+  const iValor = cab.indexOf('OBS_VALUE');
+  if (iData < 0 || iValor < 0) throw new Error('BCE: cabeçalho inesperado');
+
+  let melhor: Observacao | null = null;
+  for (const linha of linhas) {
+    const cols = separarCsv(linha);
+    const data = cols[iData];
+    const valor = parseFloat(cols[iValor]);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !Number.isFinite(valor)) continue;
+    if (!melhor || data > melhor.data) melhor = { data, valor };
+  }
+  return melhor;
+}
+
+/** Nunca lança: em falha devolve null (o chamador tenta a reserva). */
+export async function fetchTaxaBce(): Promise<Observacao | null> {
+  try {
+    const r = await fetch(BCE_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!r.ok) throw new Error(`BCE HTTP ${r.status}`);
+    return parseBceCsv(await r.text());
+  } catch {
+    return null;
+  }
+}

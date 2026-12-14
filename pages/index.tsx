@@ -11,12 +11,21 @@ import CambioCriptoCard from '../components/mercados/CambioCriptoCard';
 import MetaisCard from '../components/mercados/MetaisCard';
 import CurvaDICard from '../components/mercados/CurvaDICard';
 import TreasuriesCard from '../components/mercados/TreasuriesCard';
-import BancosCentraisCard from '../components/mercados/BancosCentraisCard';
+import JurosBasicosCard from '../components/mercados/JurosBasicosCard';
+import { proximaReuniao } from '../lib/proximaReuniao';
 import WatchlistLSECard from '../components/mercados/WatchlistLSECard';
 import FearGreedCard from '../components/mercados/FearGreedCard';
 import NextTradingDayCard from '../components/mercados/NextTradingDayCard';
 import MaioresMovimentosCard from '../components/mercados/MaioresMovimentosCard';
 import FerramentasCard from '../components/mercados/FerramentasCard';
+
+// Proposta de layout "mesas": três colunas por assunto no computador, abas no celular.
+type MesaId = 'bolsas' | 'juros' | 'moedas';
+const MESAS: { id: MesaId; curto: string; titulo: string; descricao: string }[] = [
+  { id: 'bolsas', curto: 'Bolsas', titulo: 'Bolsas', descricao: 'Ibovespa, maiores movimentos e índices do mundo' },
+  { id: 'juros', curto: 'Juros', titulo: 'Juros', descricao: 'Taxas básicas, curvas de juros e ETFs de títulos' },
+  { id: 'moedas', curto: 'Moedas', titulo: 'Moedas, commodities e agenda', descricao: 'Câmbio, cripto, metais, petróleo e feriados' },
+];
 
 export default function Home() {
   const [data, setData] = useState<any>(null);
@@ -34,8 +43,13 @@ export default function Home() {
   const [fedFundsStatus, setFedFundsStatus] = useState<'loading' | 'live' | 'offline'>('loading');
   const [fedFundsFetchedAt, setFedFundsFetchedAt] = useState<string | null>(null);
   const [nextFomc, setNextFomc] = useState('17/06/2026');
+  const [nextBce, setNextBce] = useState('—');
+  const [nextBoe, setNextBoe] = useState('—');
+  const [nextBoj, setNextBoj] = useState('—');
+  const [nextPboc, setNextPboc] = useState('—');
   const [bancosCentrais, setBancosCentrais] = useState<any[] | null>(null);
   const [bancosCentraisLoading, setBancosCentraisLoading] = useState(true);
+  const [mesa, setMesa] = useState<MesaId>('bolsas');
 
   const fetchData = async () => {
     let json: any = null;
@@ -79,23 +93,7 @@ export default function Home() {
     try {
       const resCopom = await fetch('/copom.md');
       if (resCopom.ok) {
-        const text = await resCopom.text();
-        const lines = text.split('\n');
-        let nextDate = 'A definir';
-        const now = Date.now();
-        for (const line of lines) {
-          const match = line.match(/\|\s*([^|]+)\s*\|\s*(\d{2}\/\d{2}\/\d{4})\s*\|/);
-          if (match && !match[1].includes('Reunião |')) {
-             const dateStr = match[2].trim();
-             const [day, month, year] = dateStr.split('/');
-             const timestamp = new Date(`${year}-${month}-${day}T23:59:59-03:00`).getTime();
-             if (timestamp >= now) {
-                nextDate = dateStr;
-                break;
-             }
-          }
-        }
-        setNextCopom(nextDate);
+        setNextCopom(proximaReuniao(await resCopom.text(), '-03:00'));
       }
     } catch (err) {
       console.error('Error fetching COPOM schedule:', err);
@@ -124,27 +122,39 @@ export default function Home() {
     try {
       const resFomc = await fetch('/fomc.md');
       if (resFomc.ok) {
-        const text = await resFomc.text();
-        const lines = text.split('\n');
-        let nextDate = 'A definir';
-        const now = Date.now();
-        for (const line of lines) {
-          const match = line.match(/\|\s*([^|]+)\s*\|\s*(\d{2}\/\d{2}\/\d{4})\s*\|/);
-          if (match && !match[1].includes('Reunião |')) {
-             const dateStr = match[2].trim();
-             const [day, month, year] = dateStr.split('/');
-             const timestamp = new Date(`${year}-${month}-${day}T23:59:59-04:00`).getTime();
-             if (timestamp >= now) {
-                nextDate = dateStr;
-                break;
-             }
-          }
-        }
-        setNextFomc(nextDate);
+        setNextFomc(proximaReuniao(await resFomc.text(), '-04:00'));
       }
     } catch (err) {
       console.error('Error fetching FOMC schedule:', err);
     }
+
+    // Próxima reunião do BCE, de public/bce.md (calendário oficial do BCE)
+    try {
+      const resBce = await fetch('/bce.md');
+      if (resBce.ok) {
+        setNextBce(proximaReuniao(await resBce.text(), '+01:00'));
+      }
+    } catch (err) {
+      console.error('Error fetching BCE schedule:', err);
+    }
+
+    // Próximas decisões do Bank of England, Bank of Japan e PBoC (LPR),
+    // de public/boe.md, public/boj.md e public/pboc.md (calendários oficiais)
+    const calendarios: [string, string, (v: string) => void][] = [
+      ['/boe.md', '+00:00', setNextBoe],
+      ['/boj.md', '+09:00', setNextBoj],
+      ['/pboc.md', '+08:00', setNextPboc],
+    ];
+    await Promise.all(
+      calendarios.map(async ([arquivo, fuso, definir]) => {
+        try {
+          const res = await fetch(arquivo);
+          if (res.ok) definir(proximaReuniao(await res.text(), fuso));
+        } catch (err) {
+          console.error(`Error fetching ${arquivo}:`, err);
+        }
+      }),
+    );
 
     try {
       const resBancos = await fetch('/api/bancos-centrais');
@@ -238,7 +248,7 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-2 md:px-4 py-4 md:py-8">
         
         {/* Mockup Container */}
-        <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/25 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col font-mono shadow-xl">
+        <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/25 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col font-sans tabular-nums shadow-xl">
           
           {/* Header */}
           <div className="flex flex-row items-center justify-between gap-1.5 sm:gap-2 md:gap-3 px-2 sm:px-3.5 py-2 bg-[#f5f9ff] dark:bg-slate-950 border-b border-[#004ac6]/35 dark:border-slate-800 w-full overflow-hidden flex-nowrap select-none">
@@ -253,9 +263,9 @@ export default function Home() {
                     <tspan x="23.3">d</tspan>
                   </text>
                 </svg>
-                <span className="text-[9px] sm:text-xs md:text-sm lg:text-base font-bold text-[#004ac6] dark:text-[#5ea2ff]">marcus.aleks</span>
+                <span className="text-[11px] sm:text-xs md:text-sm lg:text-base font-bold text-[#004ac6] dark:text-[#5ea2ff]">marcus.aleks</span>
               </div>
-              <span className="text-[9px] sm:text-xs md:text-sm lg:text-base font-bold tracking-wider text-[#004ac6] dark:text-blue-400 border border-[#004ac6]/40 dark:border-blue-500/40 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded uppercase select-none shrink-0">
+              <span className="text-[11px] sm:text-xs md:text-sm lg:text-base font-bold tracking-wider text-[#004ac6] dark:text-blue-400 border border-[#004ac6]/40 dark:border-blue-500/40 px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded uppercase select-none shrink-0">
                 <span className="hidden lg:inline">COTAÇÕES DO MERCADO FINANCEIRO: </span>
                 <span className="inline lg:hidden">COTAÇÕES: </span>
                 <span className="hidden sm:inline">{currentDateStr} · </span>
@@ -265,34 +275,34 @@ export default function Home() {
 
             <div className="flex flex-row items-center gap-1.5 sm:gap-2.5 md:gap-3 shrink-0 flex-nowrap">
               <div className="flex items-center gap-1 shrink-0">
-                <span className="text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#6a8db0] dark:text-slate-500 font-bold uppercase select-none">
+                <span className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase select-none">
                   <span className="hidden sm:inline">ATUALIZADO ÀS:</span>
                   <span className="inline sm:hidden">ATT:</span>
                 </span>
-                <span className="text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#04101e] dark:text-slate-300 font-bold uppercase select-none">
+                <span className="text-[11px] text-[#04101e] dark:text-slate-300 font-bold uppercase select-none">
                   {lastUpdatedStr}
                 </span>
               </div>
               <span 
                 onClick={fetchData}
-                className="text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#6a8db0] dark:text-slate-500 border border-[#004ac6]/20 dark:border-slate-800 px-1.5 py-0.5 rounded-full font-bold uppercase cursor-pointer select-none hover:bg-[#004ac6]/05 transition-all shrink-0"
+                className="text-[11px] text-[#4a6a8e] dark:text-slate-400 border border-[#004ac6]/20 dark:border-slate-800 px-1.5 py-0.5 rounded-full font-bold uppercase cursor-pointer select-none hover:bg-[#004ac6]/05 transition-all shrink-0"
               >
                 ↻ {formatCountdown(countdown)}
               </span>
               <div className="flex items-center gap-1 shrink-0">
-                <span className="hidden md:inline text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] text-[#6a8db0] dark:text-slate-500 font-bold uppercase select-none">
+                <span className="hidden md:inline text-[11px] text-[#4a6a8e] dark:text-slate-400 font-bold uppercase select-none">
                   ESCOLHA:
                 </span>
                 <button 
                   onClick={toggleTheme}
-                  className="bg-transparent border border-[#004ac6]/25 dark:border-slate-800 text-[#294c72] dark:text-slate-400 px-1.5 py-0.5 rounded text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold uppercase hover:bg-[#004ac6]/05 dark:hover:bg-slate-800 transition-all shrink-0 cursor-pointer flex items-center gap-1"
+                  className="bg-transparent border border-[#004ac6]/25 dark:border-slate-800 text-[#294c72] dark:text-slate-400 px-1.5 py-0.5 rounded text-[11px] font-bold uppercase hover:bg-[#004ac6]/05 dark:hover:bg-slate-800 transition-all shrink-0 cursor-pointer flex items-center gap-1"
                 >
                   {darkMode ? 'claro ☀️' : 'escuro 🌙'}
                 </button>
               </div>
               <Link 
                 href="/login" 
-                className="bg-slate-900 border border-slate-800 dark:border-slate-700 px-2 py-0.5 rounded text-[7px] sm:text-[8px] md:text-[9px] lg:text-[10px] font-bold text-slate-400 hover:text-white transition-all uppercase tracking-wider shrink-0 flex items-center gap-1 select-none"
+                className="bg-slate-900 border border-slate-800 dark:border-slate-700 px-2 py-0.5 rounded text-[11px] font-bold text-slate-400 hover:text-white transition-all uppercase tracking-wider shrink-0 flex items-center gap-1 select-none"
               >
                 <Lock size={8} className="sm:w-2.5 sm:h-2.5" />
                 <span className="hidden sm:inline">ACESSO RESTRITO</span>
@@ -300,51 +310,91 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Ticker Banner */}
-          <Ticker data={displayData} />
+          {/* Ticker Banner (sem o IBOV, que tem card próprio) */}
+          <Ticker data={displayData} semIndice />
 
-          {/* Dash Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 p-2">
-            
-            {/* Column 1: Ibov */}
-            <IbovespaCard ibovData={ibovStock} ibovIntraday={displayData.ibovIntraday} />
+          {/* Abas: no celular e no tablet mostra uma mesa por vez */}
+          <nav className="lg:hidden grid grid-cols-3 gap-1 p-2 pb-0 select-none" aria-label="Escolher assunto">
+            {MESAS.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setMesa(m.id)}
+                aria-pressed={mesa === m.id}
+                className={`rounded-md px-2 py-2 text-sm font-bold transition-colors cursor-pointer ${
+                  mesa === m.id
+                    ? 'bg-[#004ac6] text-white dark:bg-blue-600'
+                    : 'bg-[#f5f9ff] text-[#294c72] border border-[#004ac6]/15 dark:bg-slate-950 dark:text-slate-300 dark:border-slate-800'
+                }`}
+              >
+                {m.curto}
+              </button>
+            ))}
+          </nav>
 
-            {/* Column 2: Bolsas Mundiais */}
-            <BolsasMundiaisCard data={displayData} />
+          {/* Três mesas: cada informação aparece uma vez só */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 p-2 lg:p-3 items-start">
+            {MESAS.map((m) => (
+              <section
+                key={m.id}
+                className={`${mesa === m.id ? 'flex' : 'hidden'} lg:flex flex-col gap-2 min-w-0`}
+                aria-labelledby={`mesa-${m.id}`}
+              >
+                <header className="px-1 pt-1 pb-1.5 border-b-2 border-[#004ac6] dark:border-blue-500 select-none">
+                  <h2 id={`mesa-${m.id}`} className="text-lg font-bold text-[#04101e] dark:text-slate-100 leading-tight">
+                    {m.titulo}
+                  </h2>
+                  <p className="text-[13px] text-[#4a6a8e] dark:text-slate-400">{m.descricao}</p>
+                </header>
 
-            {/* Column 3: Cambio & Cripto */}
-            <CambioCriptoCard data={displayData} />
+                {m.id === 'bolsas' && (
+                  <>
+                    <IbovespaCard ibovData={ibovStock} ibovIntraday={displayData.ibovIntraday} />
+                    <MaioresMovimentosCard data={displayData} empilhar />
+                    <BolsasMundiaisCard data={displayData} />
+                    <FearGreedCard data={displayData} />
+                  </>
+                )}
 
-            {/* Column 1: Metais & Commodities (Row 2) */}
-            <MetaisCard data={displayData} />
+                {m.id === 'juros' && (
+                  <>
+                    <JurosBasicosCard
+                      selic={selic}
+                      selicStatus={selicStatus}
+                      selicFetchedAt={selicFetchedAt}
+                      nextCopom={nextCopom}
+                      fedFunds={fedFunds}
+                      fedFundsStatus={fedFundsStatus}
+                      fedFundsFetchedAt={fedFundsFetchedAt}
+                      nextFomc={nextFomc}
+                      nextBce={nextBce}
+                      nextBoe={nextBoe}
+                      nextBoj={nextBoj}
+                      nextPboc={nextPboc}
+                      bancos={bancosCentrais}
+                      loading={bancosCentraisLoading}
+                    />
+                    <CurvaDICard data={displayData} mostrarSelic={false} />
+                    <TreasuriesCard data={displayData} mostrarFedFunds={false} />
+                    <WatchlistLSECard data={displayData} />
+                  </>
+                )}
 
-            {/* Column 2: Curva DI (Row 2) */}
-            <CurvaDICard data={displayData} selic={selic} selicStatus={selicStatus} selicFetchedAt={selicFetchedAt} nextCopom={nextCopom} />
-
-            {/* Column 3: Treasuries & Fed (Row 2) */}
-            <TreasuriesCard data={displayData} fedFunds={fedFunds} fedFundsStatus={fedFundsStatus} fedFundsFetchedAt={fedFundsFetchedAt} nextFomc={nextFomc} />
-
-            {/* Column 1: Maiores Movimentos (Row 3) */}
-            <MaioresMovimentosCard data={displayData} />
-
-            {/* Column 2: Bancos Centrais (Row 3) */}
-            <BancosCentraisCard bancos={bancosCentrais} loading={bancosCentraisLoading} />
-
-            {/* Column 3: UCITS LSE/USD (Row 3) */}
-            <WatchlistLSECard data={displayData} />
-
-            {/* Column 1: Medo & Ganância (Row 4) */}
-            <FearGreedCard data={displayData} />
-
-            {/* Column 2: Próximos Feriados · Bolsas (Row 4) */}
-            <NextTradingDayCard />
-
+                {m.id === 'moedas' && (
+                  <>
+                    <CambioCriptoCard data={displayData} />
+                    <MetaisCard data={displayData} />
+                    <NextTradingDayCard />
+                  </>
+                )}
+              </section>
+            ))}
           </div>
 
           {/* Section Divider */}
           <div className="flex items-center gap-2.5 px-2 py-3.5 select-none">
             <div className="flex-1 h-[1px] bg-[#004ac6]/18 dark:bg-slate-800"></div>
-            <span className="text-[9px] tracking-widest uppercase text-[#6a8db0] dark:text-slate-500 font-bold">
+            <span className="text-[11px] tracking-widest uppercase text-[#4a6a8e] dark:text-slate-400 font-bold">
               Ferramentas · MAD Developers
             </span>
             <div className="flex-1 h-[1px] bg-[#004ac6]/18 dark:bg-slate-800"></div>
@@ -354,7 +404,7 @@ export default function Home() {
           <FerramentasCard />
 
           {/* Footer Info */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#004ac6]/15 dark:border-slate-800 text-[9px] text-[#6a8db0] dark:text-slate-500 bg-[#f5f9ff] dark:bg-slate-950 font-mono">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#004ac6]/15 dark:border-slate-800 text-[11px] text-[#4a6a8e] dark:text-slate-400 bg-[#f5f9ff] dark:bg-slate-950 font-sans tabular-nums">
             <span>
               Fontes: <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="text-[#004ac6] dark:text-blue-400 hover:underline">brapi.dev</a>
               <span className="px-1 select-none">·</span>

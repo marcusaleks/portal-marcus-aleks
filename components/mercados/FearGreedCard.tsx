@@ -22,11 +22,11 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 const STAGE_COLORS: Record<string, string> = {
-  'Extreme Greed': 'text-emerald-600 dark:text-emerald-500',
-  'Greed': 'text-emerald-500 dark:text-emerald-400',
-  'Neutral': 'text-[#6a8db0] dark:text-slate-400',
+  'Extreme Greed': 'text-emerald-700 dark:text-emerald-500',
+  'Greed': 'text-emerald-700 dark:text-emerald-400',
+  'Neutral': 'text-[#4a6a8e] dark:text-slate-400',
   'Fear': 'text-amber-600 dark:text-amber-400',
-  'Extreme Fear': 'text-red-600 dark:text-red-500',
+  'Extreme Fear': 'text-red-700 dark:text-red-500',
 };
 
 // Zonas do gauge em score 0-100 (escala estilo CNN: 0=pânico, 100=ganância),
@@ -47,8 +47,8 @@ function fmtStage(stage: string | null): string {
 }
 
 function stageColor(stage: string | null): string {
-  if (!stage) return 'text-[#6a8db0] dark:text-slate-500';
-  return STAGE_COLORS[stage] ?? 'text-[#6a8db0] dark:text-slate-500';
+  if (!stage) return 'text-[#4a6a8e] dark:text-slate-400';
+  return STAGE_COLORS[stage] ?? 'text-[#4a6a8e] dark:text-slate-400';
 }
 
 // Gauge semicircular estilo CNN Fear & Greed: arco de 180°, zonas coloridas
@@ -125,23 +125,23 @@ export default function FearGreedCard({ data }: FearGreedCardProps) {
       <div className={`text-sm font-black -mt-1 ${stageColor(entry.stage)}`}>
         {fmtStage(entry.stage)}
       </div>
-      <div className="text-[9px] text-[#6a8db0] dark:text-slate-500 font-semibold">
-        VIX {entry.vix !== null ? entry.vix.toFixed(2) : '--'}
+      <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 font-semibold">
+        VIX {entry.vix !== null ? entry.vix.toFixed(2).replace('.', ',') : '--'}
       </div>
-      <div className="text-[11px] text-[#04101e] dark:text-slate-200 font-black uppercase tracking-wide mt-0.5">{label}</div>
-      <div className="text-[8px] text-[#6a8db0] dark:text-slate-500 uppercase tracking-wider">{sub}</div>
+      <div className="text-sm text-[#04101e] dark:text-slate-200 font-black uppercase tracking-wide mt-0.5">{label}</div>
+      <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 uppercase tracking-wider">{sub}</div>
     </div>
   );
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-mono shadow-sm">
+    <div className="bg-white dark:bg-slate-900 border border-[#004ac6]/16 dark:border-slate-800 rounded-lg p-3.5 flex flex-col font-sans tabular-nums shadow-sm">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] letter-spacing-[0.1em] uppercase text-[#6a8db0] dark:text-slate-400 flex items-center gap-1.5 font-bold">
+        <span className="text-[11px] uppercase text-[#4a6a8e] dark:text-slate-400 flex items-center gap-1.5 font-bold">
           <span className="inline-block w-2.5 h-[2px] bg-[#004ac6] dark:bg-blue-500 rounded-sm"></span>
           Medo &amp; Ganância
         </span>
         {isOffline && (
-          <span className="text-[9px] font-bold text-amber-500/80 dark:text-amber-400/70 uppercase tracking-wider" title="Dados de fallback — sem conexão com Yahoo Finance">
+          <span className="text-[11px] font-bold text-amber-500/80 dark:text-amber-400/70 uppercase tracking-wider" title="Dados de fallback — sem conexão com Yahoo Finance">
             Dados offline
           </span>
         )}
@@ -152,7 +152,7 @@ export default function FearGreedCard({ data }: FearGreedCardProps) {
         {renderGaugeBlock('fg-us', 'Estados Unidos', 'CBOE VIX', us)}
       </div>
 
-      <div className="text-[8px] text-[#6a8db0] dark:text-slate-500 mt-2.5 px-0.5 leading-snug">
+      <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 mt-2.5 px-0.5 leading-snug">
         Proxy de volatilidade implícita (VIX) + momentum de preço (Brasil), com nomenclatura de estágios inspirada no CNN Fear &amp; Greed Index — não é uma réplica do índice oficial, que combina 7 fatores (amplitude, put/call, crédito, etc.). Pode divergir da leitura real em dias de estresse concentrado fora do mercado de opções/preço. Brasil: 50% S&amp;P/B3 Ibovespa VIX oficial + 50% posição do Ibovespa vs. média móvel de 50 pregões. EUA: só CBOE VIX.
       </div>
     </div>
