@@ -1,7 +1,7 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-13T06:08:47.681Z",
-  "asOf": "2026-12-13",
+  "last_updated": "2026-12-14T05:58:17.579Z",
+  "asOf": "2026-12-14",
   "items": [
     {
       "series_id": "DGS1MO",
@@ -80,8 +80,8 @@
     "label": "Minério de ferro (FMI, mensal)",
     "unidade": "USD/t",
     "valor": 94.3136363636,
-    "valor_anterior": 100.4409090909,
-    "var_pct": -6.1004,
+    "valor_anterior": 100.4409090909091,
+    "var_pct": -6.1003756166357554,
     "data_obs": "2026-10-01"
   }
 }
