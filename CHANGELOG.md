@@ -8,6 +8,10 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Fixed
+
+- **Taxa do Bank of England sumindo da tabela "Juros básicos":** quando o banco de dados do BoE (IADB) demorava mais de 4 s ou recusava o pedido, o Reino Unido aparecia como "—" e o CDN guardava essa resposta por até 15 min. Agora o pedido ao BoE leva User-Agent e tem 6 s de prazo; se ainda falhar, a Bank Rate vem do BIS (série WS_CBPOL, poucos dias de atraso) como reserva. Resposta com alguma fonte fora do ar fica só 1 min no CDN.
+
 ---
 
 ## [1.7.1] — 2026-12-14
