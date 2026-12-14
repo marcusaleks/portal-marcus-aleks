@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import fs from 'fs';
 import path from 'path';
+import { parseHolidaysMarkdown, type MarketHoliday } from '../../lib/marketHolidays';
+import { cacheControlB3, cotacaoDoYahoo, simboloYahoo } from '../../lib/cotacoesB3';
 
 const YAHOO_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
@@ -129,6 +131,52 @@ async function fetchYahooIntraday(symbol: string) {
   }
 }
 
+function loadFeriadosB3(): MarketHoliday[] {
+  try {
+    const filePath = path.join(process.cwd(), 'public', 'feriados-b3.md');
+    return parseHolidaysMarkdown(fs.readFileSync(filePath, 'utf-8'));
+  } catch {
+    return [];
+  }
+}
+
+// Cotação de um ativo da B3 pelo Yahoo Finance (`.SA`). null em falha.
+async function fetchYahooB3(symbol: string, info: { name: string; logo: string }) {
+  try {
+    const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(simboloYahoo(symbol))}?range=5d&interval=1d`, {
+      headers: YAHOO_HEADERS,
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) return null;
+    return cotacaoDoYahoo(symbol, await res.json(), info);
+  } catch {
+    return null;
+  }
+}
+
+// Reserva só do Ibovespa pela BRAPI grátis: 1 ativo = 1 requisição, e só
+// quando o Yahoo falha. Token só no header Authorization (Lei MAD).
+async function fetchBrapiIbovespa(token: string | undefined) {
+  if (!token) return null;
+  try {
+    const res = await fetch('https://brapi.dev/api/quote/%5EBVSP', {
+      signal: AbortSignal.timeout(6000),
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      console.error('[B3] BRAPI reserva do Ibovespa:', res.status, await res.text());
+      return null;
+    }
+    const data = await res.json();
+    const r = data?.results?.[0];
+    if (typeof r?.regularMarketPrice !== 'number') return null;
+    return { ...r, status: 'live', fonte: 'brapi' };
+  } catch (err) {
+    console.error('[B3] BRAPI reserva do Ibovespa falhou:', err);
+    return null;
+  }
+}
+
 function loadCurvaDI() {
   try {
     const filePath = path.join(process.cwd(), 'public', 'data', 'curva_di.json');
@@ -175,23 +223,12 @@ function loadTreasuries() {
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).end();
 
-  // Cache de edge da Vercel (mesmo padrão de pages/api/news.ts) — reduz o
-  // número de vezes que esta rota de fato chama BRAPI/Yahoo/CoinGecko por
-  // carregamento de página, já que a cota mensal gratuita da BRAPI
-  // (1.000 req/30d) é consumida mesmo com o batch de símbolos em 1
-  // requisição só (ver fix de 07/12/2026 abaixo).
-  //
-  // TTL de 15min (não os 2min originais do fix de 07/12/2026): o valor
-  // anterior não garantia ficar dentro da cota em qualquer cenário de
-  // tráfego — no pior caso teórico (acesso contínuo 24h/dia), 2min geram
-  // um teto de ~21.600 req/mês, 21x acima do limite de 1.000. Com 15min,
-  // o teto teórico cai para ~2.880 req/mês — ainda acima do limite, mas
-  // dá margem confortável sobre o tráfego real esperado deste portal
-  // (painel informativo pessoal, não plataforma de alto tráfego nem de
-  // trading que exija atualização ao segundo). Decisão em 08/12/2026:
-  // priorizar manter cotações razoavelmente frescas sobre o mínimo
-  // matemático (~45min) que garantiria o limite até no pior caso teórico.
-  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
+  // Cache de borda da Vercel: é a "tabela única" de cotações. Visitantes
+  // leem o cache; só quando ele vence esta rota chama as fontes. 5 min
+  // durante o pregão da B3, até 60 min fora dele (ver lib/cotacoesB3.ts).
+  // Antes era 15 min fixos para poupar a cota da BRAPI, que deixou de ser a
+  // fonte principal em 14/12/2026.
+  res.setHeader('Cache-Control', cacheControlB3(Date.now(), loadFeriadosB3()));
 
   const token = process.env.BRAPI_TOKEN;
   const symbols = [
@@ -249,37 +286,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    // Lote único (18 símbolos separados por vírgula = 1 requisição à BRAPI,
-    // não 18) — corrige o esgotamento da cota mensal gratuita (1.000 req/30d)
-    // descoberto em 07/12/2026: o fetch sequencial antigo consumia 1
-    // requisição POR SÍMBOLO a cada carregamento da página, esgotando a
-    // cota em poucos dias de tráfego normal e derrubando 14 dos 18
-    // símbolos para o fallback estático (inclusive ^BVSP, com o preço
-    // hardcoded `176453` aparecendo como se fosse dado real).
-    console.log("[BRAPI FETCH LOG] Fetching batch of", symbols.length, "symbols in 1 request...");
-    let results: any[] = [];
-    try {
-      const url = `https://brapi.dev/api/quote/${symbols.map(encodeURIComponent).join(',')}`;
-      const res = await fetch(url, {
-        signal: AbortSignal.timeout(8000),
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      console.log("[BRAPI FETCH LOG] Batch status:", res.status, res.statusText);
-      if (res.ok) {
-        const data = await res.json();
-        const bySymbol = new Map((data?.results ?? []).map((r: any) => [r.symbol, r]));
-        results = symbols.map((s) => bySymbol.get(s) ?? fallbackQuote(s)).filter(Boolean);
-      } else {
-        const errText = await res.text();
-        console.error("[BRAPI FETCH LOG] Batch error body:", errText);
-        results = symbols.map(fallbackQuote).filter(Boolean);
+    // Ações, FIIs e Ibovespa pelo Yahoo Finance, 1 chamada por símbolo em
+    // paralelo (o Yahoo não tem cota publicada). A BRAPI grátis aceita só
+    // 1 ativo por requisição (o lote de 18 do PR #255 passou a voltar 400
+    // quando acabou o teste do plano Pro), então fica só de reserva do
+    // Ibovespa. Símbolo que falhar cai no fallback estático, marcado
+    // 'offline' para os cards mostrarem "Sem Conexão".
+    const stocksPromise = Promise.all(symbols.map(async (s) => {
+      const meta = DEFAULT_STOCK_METADATA[s];
+      const quote = await fetchYahooB3(s, { name: meta?.name ?? s, logo: meta?.logo ?? '' });
+      if (quote) return quote;
+      if (s === '^BVSP') {
+        const reserva = await fetchBrapiIbovespa(token);
+        if (reserva) return reserva;
       }
-    } catch (err: any) {
-      console.error("[BRAPI FETCH LOG] Batch catch error:", err);
-      results = symbols.map(fallbackQuote).filter(Boolean);
-    }
-    console.log("[BRAPI FETCH LOG] Finished. Total stocks:", results.length);
-    const brapiPromise = Promise.resolve(results);
+      console.error('[B3] sem cotação, usando fallback:', s);
+      return fallbackQuote(s);
+    })).then((list) => list.filter(Boolean));
 
     const coinGeckoPromise = fetch(
       'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,ripple,solana,monero&vs_currencies=usd,brl&include_24hr_change=true',
@@ -336,7 +359,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     // Resolve all promises
     const [stocks, globalIndices, currencyResults, geckoData, ibovIntraday, metalsResults, lseUsdResults, fearGreedResults, ibovMomentumScore] = await Promise.all([
-      brapiPromise,
+      stocksPromise,
       yahooPromise,
       currencyPromise,
       coinGeckoPromise,
