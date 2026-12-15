@@ -24,7 +24,7 @@ export default function IbovespaCard({ ibovData, ibovIntraday }: IbovespaCardPro
   const prevClose = ibovData?.regularMarketPreviousClose || 178361;
   const volume = ibovData?.regularMarketVolume 
     ? `R$ ${(ibovData.regularMarketVolume / 1e9).toFixed(1).replace('.', ',')} B` 
-    : 'R$ 11,1 B';
+    : '—';
 
   // Determine if stock market is open (standard hours 10h to 18h Brasília, business days)
   const isMarketOpen = () => {

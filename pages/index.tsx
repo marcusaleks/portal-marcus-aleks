@@ -406,7 +406,9 @@ export default function Home() {
           {/* Footer Info */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3.5 py-2.5 border-t border-[#004ac6]/15 dark:border-slate-800 text-[11px] text-[#4a6a8e] dark:text-slate-400 bg-[#f5f9ff] dark:bg-slate-950 font-sans tabular-nums">
             <span>
-              Fontes: <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="text-[#004ac6] dark:text-blue-400 hover:underline">brapi.dev</a>
+              Fontes: <a href="https://finance.yahoo.com" target="_blank" rel="noopener noreferrer" className="text-[#004ac6] dark:text-blue-400 hover:underline">Yahoo Finance</a>
+              <span className="px-1 select-none">·</span>
+              <a href="https://brapi.dev" target="_blank" rel="noopener noreferrer" className="text-[#004ac6] dark:text-blue-400 hover:underline">brapi.dev</a>
               <span className="px-1 select-none">·</span>
               <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className="text-[#004ac6] dark:text-blue-400 hover:underline">CoinGecko</a>
               <span className="px-1 select-none">·</span>
