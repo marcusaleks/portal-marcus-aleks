@@ -1,7 +1,7 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-15T19:47:40.456Z",
-  "asOf": "2026-12-15",
+  "last_updated": "2026-12-16T07:32:54.293Z",
+  "asOf": "2026-12-16",
   "items": [
     {
       "series_id": "DGS1MO",
@@ -10,52 +10,52 @@
       "taxa_str": "4.29",
       "taxa_anterior": 4.29,
       "var_pb": 0,
-      "data_obs": "2026-12-11"
+      "data_obs": "2026-12-14"
     },
     {
       "series_id": "DGS2",
       "label": "T-Note 2 anos",
-      "taxa": 4.74,
-      "taxa_str": "4.74",
-      "taxa_anterior": 4.78,
-      "var_pb": -4,
-      "data_obs": "2026-12-11"
-    },
-    {
-      "series_id": "DGS10",
-      "label": "T-Note 10 anos",
-      "taxa": 4.88,
-      "taxa_str": "4.88",
-      "taxa_anterior": 4.93,
-      "var_pb": -5,
-      "data_obs": "2026-12-11"
-    },
-    {
-      "series_id": "DGS30",
-      "label": "T-Bond 30 anos",
-      "taxa": 5.26,
-      "taxa_str": "5.26",
-      "taxa_anterior": 5.3,
-      "var_pb": -4,
-      "data_obs": "2026-12-11"
-    },
-    {
-      "series_id": "T5YIE",
-      "label": "Breakeven 5 anos (TIPS)",
-      "taxa": 2.07,
-      "taxa_str": "2.07",
-      "taxa_anterior": 2.09,
+      "taxa": 4.72,
+      "taxa_str": "4.72",
+      "taxa_anterior": 4.74,
       "var_pb": -2,
       "data_obs": "2026-12-14"
     },
     {
+      "series_id": "DGS10",
+      "label": "T-Note 10 anos",
+      "taxa": 4.86,
+      "taxa_str": "4.86",
+      "taxa_anterior": 4.88,
+      "var_pb": -2,
+      "data_obs": "2026-12-14"
+    },
+    {
+      "series_id": "DGS30",
+      "label": "T-Bond 30 anos",
+      "taxa": 5.24,
+      "taxa_str": "5.24",
+      "taxa_anterior": 5.26,
+      "var_pb": -2,
+      "data_obs": "2026-12-14"
+    },
+    {
+      "series_id": "T5YIE",
+      "label": "Breakeven 5 anos (TIPS)",
+      "taxa": 2.03,
+      "taxa_str": "2.03",
+      "taxa_anterior": 2.07,
+      "var_pb": -4,
+      "data_obs": "2026-12-15"
+    },
+    {
       "series_id": "T10YIE",
       "label": "Breakeven 10 anos (TIPS)",
-      "taxa": 2.08,
-      "taxa_str": "2.08",
-      "taxa_anterior": 2.09,
+      "taxa": 2.07,
+      "taxa_str": "2.07",
+      "taxa_anterior": 2.08,
       "var_pb": -1,
-      "data_obs": "2026-12-14"
+      "data_obs": "2026-12-15"
     }
   ],
   "spread_10a_2a_pb": 14,
