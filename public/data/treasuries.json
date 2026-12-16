@@ -1,64 +1,64 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-16T11:54:17.601Z",
+  "last_updated": "2026-12-16T22:49:04.041Z",
   "asOf": "2026-12-16",
   "items": [
     {
       "series_id": "DGS1MO",
       "label": "T-Bill 1 mês",
-      "taxa": 4.29,
-      "taxa_str": "4.29",
+      "taxa": 4.3,
+      "taxa_str": "4.30",
       "taxa_anterior": 4.29,
-      "var_pb": 0,
-      "data_obs": "2026-12-14"
+      "var_pb": 1,
+      "data_obs": "2026-12-15"
     },
     {
       "series_id": "DGS2",
       "label": "T-Note 2 anos",
-      "taxa": 4.72,
-      "taxa_str": "4.72",
-      "taxa_anterior": 4.74,
-      "var_pb": -2,
-      "data_obs": "2026-12-14"
+      "taxa": 4.67,
+      "taxa_str": "4.67",
+      "taxa_anterior": 4.72,
+      "var_pb": -5,
+      "data_obs": "2026-12-15"
     },
     {
       "series_id": "DGS10",
       "label": "T-Note 10 anos",
-      "taxa": 4.86,
-      "taxa_str": "4.86",
-      "taxa_anterior": 4.88,
+      "taxa": 4.84,
+      "taxa_str": "4.84",
+      "taxa_anterior": 4.86,
       "var_pb": -2,
-      "data_obs": "2026-12-14"
+      "data_obs": "2026-12-15"
     },
     {
       "series_id": "DGS30",
       "label": "T-Bond 30 anos",
       "taxa": 5.24,
       "taxa_str": "5.24",
-      "taxa_anterior": 5.26,
-      "var_pb": -2,
-      "data_obs": "2026-12-14"
+      "taxa_anterior": 5.24,
+      "var_pb": 0,
+      "data_obs": "2026-12-15"
     },
     {
       "series_id": "T5YIE",
       "label": "Breakeven 5 anos (TIPS)",
-      "taxa": 2.03,
-      "taxa_str": "2.03",
-      "taxa_anterior": 2.07,
-      "var_pb": -4,
-      "data_obs": "2026-12-15"
+      "taxa": 2.07,
+      "taxa_str": "2.07",
+      "taxa_anterior": 2.03,
+      "var_pb": 4,
+      "data_obs": "2026-12-16"
     },
     {
       "series_id": "T10YIE",
       "label": "Breakeven 10 anos (TIPS)",
-      "taxa": 2.07,
-      "taxa_str": "2.07",
-      "taxa_anterior": 2.08,
-      "var_pb": -1,
-      "data_obs": "2026-12-15"
+      "taxa": 2.09,
+      "taxa_str": "2.09",
+      "taxa_anterior": 2.07,
+      "var_pb": 2,
+      "data_obs": "2026-12-16"
     }
   ],
-  "spread_10a_2a_pb": 14,
+  "spread_10a_2a_pb": 17,
   "inflation": [
     {
       "series_id": "CPIAUCSL",
