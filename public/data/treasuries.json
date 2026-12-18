@@ -1,6 +1,6 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-18T05:49:14.533Z",
+  "last_updated": "2026-12-18T20:12:17.406Z",
   "asOf": "2026-12-18",
   "items": [
     {
@@ -70,9 +70,9 @@
     {
       "series_id": "MICH",
       "label": "Expectativa CPI 12m (Michigan)",
-      "valor": 4.7,
-      "valor_str": "4.70",
-      "data_obs": "2026-10-01"
+      "valor": 3.7,
+      "valor_str": "3.70",
+      "data_obs": "2026-11-01"
     }
   ],
   "minerio_ferro": {
