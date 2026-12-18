@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { fetchFaixaFedFunds } from '../../lib/fedFundsTarget';
-import { fetchTaxaBce, fetchTaxasBis, statusPorIdade, type StatusTaxa } from '../../lib/bancosCentrais';
+import { fetchTaxaBce, fetchTaxasBis, statusPorIdade, type Observacao, type StatusTaxa } from '../../lib/bancosCentrais';
+import { aplicarDecisoes, type BancoDecisao } from '../../lib/decisoesAnunciadas';
 
 type BancoCentralItem = {
   pais: string;
@@ -9,6 +10,12 @@ type BancoCentralItem = {
   data: string | null;      // ISO da observação
   tipo: 'oficial_diaria';
   status: StatusTaxa;       // 'desatualizado': observação mais antiga que IDADE_MAXIMA_DIAS
+  // 'decisao': a fonte ainda não alcançou uma decisão que já vale
+  // (lib/decisoesAnunciadas.ts); a taxa mostrada é a do comunicado oficial.
+  origem?: 'fonte' | 'decisao';
+  // Decisão já anunciada que ainda não vale (ex.: "2,75%" a partir de "2026-12-23").
+  proxima_str?: string;
+  proxima_vigencia?: string;
 };
 
 type Payload = {
@@ -120,12 +127,24 @@ export default async function handler(_req: NextApiRequest, res: NextApiResponse
     status: taxa_str ? statusPorIdade(data, agora) : 'offline',
   });
 
+  // Bancos cuja taxa pode ter decisão anunciada ainda não refletida na fonte.
+  const comDecisao = (pais: string, banco: string, chave: BancoDecisao, obs: Observacao | null): BancoCentralItem => {
+    const { atual, origem, proxima } = aplicarDecisoes(chave, obs, agora);
+    const b = item(pais, banco, atual ? fmtPct(atual.valor) : null, atual?.data ?? null);
+    if (origem) b.origem = origem;
+    if (proxima) {
+      b.proxima_str = fmtPct(proxima.valor);
+      b.proxima_vigencia = proxima.vigencia;
+    }
+    return b;
+  };
+
   const bancos: BancoCentralItem[] = [
     item('EUA', 'Federal Reserve', fed ? `${fmtPct(fed.inferior)}–${fmtPct(fed.superior)}` : null, fed?.data ?? null),
-    item('Zona do Euro', 'BCE (depósito)', ecb ? fmtPct(ecb.valor) : null, ecb?.data ?? null),
-    item('Reino Unido', 'Bank of England', boe ? fmtPct(boe.valor) : null, boe?.data ?? null),
-    item('Japão', 'Bank of Japan', bis.JP ? fmtPct(bis.JP.valor) : null, bis.JP?.data ?? null),
-    item('China', 'PBoC (LPR 1 ano)', bis.CN ? fmtPct(bis.CN.valor) : null, bis.CN?.data ?? null),
+    comDecisao('Zona do Euro', 'BCE (depósito)', 'BCE', ecb),
+    comDecisao('Reino Unido', 'Bank of England', 'BOE', boe),
+    comDecisao('Japão', 'Bank of Japan', 'JP', bis.JP ?? null),
+    comDecisao('China', 'PBoC (LPR 1 ano)', 'CN', bis.CN ?? null),
   ];
 
   // Resposta completa fica 5 min no CDN. Se alguma fonte caiu, só 1 min,
