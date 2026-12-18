@@ -3,7 +3,7 @@
   "series_name": "PTAX — Cotação USD/BRL (venda)",
   "base_date": "1999-12-31",
   "base_value": 1,
-  "last_updated": "2026-12-14T05:57:45.828Z",
+  "last_updated": "2026-12-18T05:48:40.976Z",
   "source": "BCB — bcdata.sgs.10813",
   "data": [
     {
@@ -33840,6 +33840,26 @@
       "date": "2026-12-11",
       "cotacao": 5.7401,
       "indice": 3.20998769
+    },
+    {
+      "date": "2026-12-14",
+      "cotacao": 5.768,
+      "indice": 3.22558997
+    },
+    {
+      "date": "2026-12-15",
+      "cotacao": 5.7862,
+      "indice": 3.23576781
+    },
+    {
+      "date": "2026-12-16",
+      "cotacao": 5.7685,
+      "indice": 3.22586958
+    },
+    {
+      "date": "2026-12-17",
+      "cotacao": 5.725,
+      "indice": 3.20154345
     }
   ]
 }
