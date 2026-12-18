@@ -7,12 +7,16 @@
 // - JP: taxa-alvo da call overnight sem garantia do BoJ.
 // - CN: o BIS usa a Loan Prime Rate de 1 ano desde 20/08/2019, a taxa que
 //   o portal mostra para a China (escolha do Marcus).
+// - GB: Bank Rate. Só entra como reserva: a fonte principal do Reino Unido é
+//   a série IUDBEDR do próprio Bank of England (pages/api/bancos-centrais.ts).
 
 export type Observacao = { data: string; valor: number }; // data ISO "YYYY-MM-DD"
 
 export type StatusTaxa = 'live' | 'desatualizado' | 'offline';
 
-export type PaisBis = 'JP' | 'CN';
+export type PaisBis = 'JP' | 'CN' | 'GB';
+
+const PAISES_BIS: readonly string[] = ['JP', 'CN', 'GB'];
 
 // O BIS publica com alguns dias úteis de atraso (em 11/12/2026 a última
 // observação era de 08/12), e feriados longos somam mais alguns dias.
@@ -20,7 +24,7 @@ export type PaisBis = 'JP' | 'CN';
 export const IDADE_MAXIMA_DIAS = 10;
 
 const BIS_URL =
-  'https://stats.bis.org/api/v1/data/WS_CBPOL/D.JP+CN?lastNObservations=5&detail=dataonly&format=csv';
+  'https://stats.bis.org/api/v1/data/WS_CBPOL/D.JP+CN+GB?lastNObservations=5&detail=dataonly&format=csv';
 const TIMEOUT_MS = 4000;
 
 /** Dias corridos entre a data da observação e `agora` (UTC). */
@@ -51,10 +55,10 @@ export function parseBisCsv(csv: string): Partial<Record<PaisBis, Observacao>> {
   const out: Partial<Record<PaisBis, Observacao>> = {};
   for (const linha of linhas) {
     const cols = linha.split(',').map((c) => c.trim());
-    const pais = cols[iPais];
+    const pais = cols[iPais] as PaisBis;
     const data = cols[iData];
     const valor = parseFloat(cols[iValor]);
-    if ((pais !== 'JP' && pais !== 'CN') || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !Number.isFinite(valor)) {
+    if (!PAISES_BIS.includes(pais) || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !Number.isFinite(valor)) {
       continue;
     }
     const atual = out[pais];

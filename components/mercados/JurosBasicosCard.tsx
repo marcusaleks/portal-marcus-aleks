@@ -16,6 +16,9 @@ type BancoCentralItem = {
   taxa_str: string | null;
   data: string | null;
   status?: StatusBanco;
+  origem?: 'fonte' | 'decisao';
+  proxima_str?: string;
+  proxima_vigencia?: string;
 };
 
 type JurosBasicosCardProps = {
@@ -47,6 +50,7 @@ type Linha = {
   hora?: string | null;
   dica?: string;
   destaque?: boolean;
+  anunciada?: string; // ex.: "→ 2,75% em 23/12"
 };
 
 const BANCOS_PADRAO: BancoCentralItem[] = [
@@ -62,6 +66,12 @@ function fmtData(iso: string | null | undefined): string {
   if (!iso) return 'data desconhecida';
   const [a, m, d] = iso.split('-');
   return `${d}/${m}/${a}`;
+}
+
+// "2026-12-23" → "23/12"
+function fmtDiaMes(iso: string): string {
+  const [, m, d] = iso.split('-');
+  return `${d}/${m}`;
 }
 
 function fmtHora(iso: string | null | undefined): string | null {
@@ -145,6 +155,13 @@ export default function JurosBasicosCard({
       else if (b.status === 'desatualizado') estado = 'desatualizado';
       else estado = 'ok';
 
+      // Decisão já anunciada que ainda não vale (lib/decisoesAnunciadas.ts).
+      const anunciada =
+        b.proxima_str && b.proxima_vigencia ? `→ ${b.proxima_str} em ${fmtDiaMes(b.proxima_vigencia)}` : undefined;
+      const dicaAnunciada = anunciada
+        ? ` · decisão anunciada: ${b.proxima_str} a partir de ${fmtData(b.proxima_vigencia)}`
+        : '';
+
       return {
         banco: b.banco,
         pais: b.pais,
@@ -152,12 +169,15 @@ export default function JurosBasicosCard({
         estado,
         proxima,
         dicaProxima,
+        anunciada,
         dica:
-          estado === 'desatualizado'
+          (estado === 'desatualizado'
             ? `Desatualizado: última observação em ${fmtData(b.data)}`
             : estado === 'offline'
               ? 'Indisponível'
-              : `Série diária oficial · dado de ${fmtData(b.data)}`,
+              : b.origem === 'decisao'
+                ? `Comunicado oficial do banco central · vale desde ${fmtData(b.data)} (a série diária ainda não foi atualizada)`
+                : `Série diária oficial · dado de ${fmtData(b.data)}`) + dicaAnunciada,
       };
     }),
   ];
@@ -224,6 +244,9 @@ export default function JurosBasicosCard({
                       <span className="block text-[11px] font-semibold text-[#4a6a8e] dark:text-slate-400">{l.hora}</span>
                     )}
                   </span>
+                )}
+                {l.anunciada && l.estado !== 'carregando' && (
+                  <span className="block text-[11px] font-semibold text-[#294c72] dark:text-slate-300">{l.anunciada}</span>
                 )}
               </td>
               <td

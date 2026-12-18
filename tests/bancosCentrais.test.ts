@@ -63,7 +63,7 @@ describe('statusPorIdade', () => {
 
 // ---- API completa, com todas as fontes simuladas ----
 
-type Fontes = { fred: string; nyFed: string; boe: string; bis: string | null; bce?: string | null };
+type Fontes = { fred: string; nyFed: string; boe: string | null; bis: string | null; bce?: string | null };
 
 const boeCsv = (data: string) => `SERIES DESCRIPTION\n\nDATE,IUDBEDR\n${data},4.00\n`;
 
@@ -76,16 +76,19 @@ function mockFontes(f: Fontes) {
     if (url.includes('newyorkfed')) {
       return ok(JSON.stringify({ refRates: [{ effectiveDate: f.nyFed, targetRateFrom: 4, targetRateTo: 4.25 }] }));
     }
-    if (url.includes('bankofengland')) return ok(boeCsv(f.boe));
+    if (url.includes('bankofengland')) return f.boe === null ? falha : ok(boeCsv(f.boe));
     const valor = url.includes('DFEDTARL') ? '4.00' : url.includes('DFEDTARU') ? '4.25' : '2.00';
     return ok(JSON.stringify({ observations: [{ date: f.fred, value: valor }] }));
   }) as any;
 }
 
+let cabecalhos: Record<string, string> = {};
+
 async function chamarApi() {
   let corpo: any;
+  cabecalhos = {};
   const res: any = {
-    setHeader: jest.fn(),
+    setHeader: jest.fn((k: string, v: string) => { cabecalhos[k] = v; }),
     status: jest.fn(() => res),
     json: jest.fn((b) => { corpo = b; return res; }),
   };
@@ -159,5 +162,32 @@ describe('GET /api/bancos-centrais', () => {
     mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: CSV_BIS, bce: null });
     const bce = (await chamarApi()).find((b) => b.pais === 'Zona do Euro')!;
     expect(bce).toMatchObject({ taxa_str: '2,00%', data: '2026-12-10', status: 'live' });
+  });
+
+  test('BoE fora do ar: Reino Unido usa a Bank Rate do BIS como reserva', async () => {
+    const bisComGb = `${CSV_BIS}D,GB,2026-12-08,4\n`;
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: null, bis: bisComGb });
+    const uk = (await chamarApi()).find((b) => b.pais === 'Reino Unido')!;
+    expect(uk).toMatchObject({ banco: 'Bank of England', taxa_str: '4,00%', data: '2026-12-08', status: 'live' });
+  });
+
+  test('BoE oficial tem prioridade sobre o BIS', async () => {
+    const bisComGb = `${CSV_BIS}D,GB,2026-12-08,3.75\n`;
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: bisComGb });
+    const uk = (await chamarApi()).find((b) => b.pais === 'Reino Unido')!;
+    expect(uk).toMatchObject({ taxa_str: '4,00%', data: '2026-12-10' });
+  });
+
+  test('BoE e BIS fora do ar: Reino Unido offline e cache curto no CDN', async () => {
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: null, bis: null });
+    const uk = (await chamarApi()).find((b) => b.pais === 'Reino Unido')!;
+    expect(uk).toMatchObject({ taxa_str: null, status: 'offline' });
+    expect(cabecalhos['Cache-Control']).toContain('s-maxage=60');
+  });
+
+  test('todas as fontes no ar: cache de 5 min no CDN', async () => {
+    mockFontes({ fred: '2026-12-10', nyFed: '2026-12-10', boe: '10 Dec 2026', bis: CSV_BIS });
+    await chamarApi();
+    expect(cabecalhos['Cache-Control']).toContain('s-maxage=300');
   });
 });

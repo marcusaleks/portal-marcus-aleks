@@ -6,7 +6,16 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
-## [Não lançado]
+## [1.8.0] — 2026-12-18
+
+### Added
+
+- **Decisões de juros já anunciadas na tabela "Juros básicos":** quando um banco central anuncia uma nova taxa que só vale dias depois, a linha passa a mostrar a próxima taxa e a data, por exemplo "→ 2,75% em 23/12" no BCE e "→ 1,50% em 21/12" no Bank of Japan. As decisões ficam em `lib/decisoesAnunciadas.ts`, mantida à mão a cada decisão que mude a taxa, com o comunicado oficial como fonte (#300).
+
+### Fixed
+
+- **Taxa do Bank of England sumindo da tabela "Juros básicos":** quando o banco de dados do BoE (IADB) demorava mais de 4 s ou recusava o pedido, o Reino Unido aparecia como "—" e o CDN guardava essa resposta por até 15 min. Agora o pedido ao BoE leva User-Agent e tem 6 s de prazo; se ainda falhar, a Bank Rate vem do BIS (série WS_CBPOL, poucos dias de atraso) como reserva. Resposta com alguma fonte fora do ar fica só 1 min no CDN (#291).
+- **Japão com a taxa antiga depois de uma alta do BoJ:** a série do BIS que alimenta o Japão sai com uns 3 dias úteis de atraso, então o portal seguia com a taxa anterior depois que a nova já valia. Quando a decisão já vale e a série ainda não chegou à data de vigência, vale a taxa do comunicado (dica: "Comunicado oficial do banco central"); assim que o BIS alcança, volta a valer a série (#300).
 
 ---
 
