@@ -8,6 +8,10 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Security
+
+- **es-toolkit 1.46.1 → 1.54.0** no `package-lock.json`: o alerta alto GHSA-mc5p-3gj7-h877 (versões abaixo de 1.53.1) fazia o `npm audit --audit-level=high` do CI falhar em todo PR desde 22/12/2026, inclusive nos de atualização de dados. O es-toolkit é só de desenvolvimento (vem do Commitlint) e não vai para o site.
+
 ### Fixed
 
 - **Japão "offline" quando a fonte do BIS sai do ar:** em 23/12/2026 a API de estatísticas do BIS parou de responder ("Application is not available"), e Japão e China ficaram sem taxa. Se a fonte cai e há uma decisão em `lib/decisoesAnunciadas.ts` que passou a valer há até 10 dias, a linha mostra a taxa do comunicado oficial (o Japão volta a 1,50%). Uma decisão mais antiga não é usada, porque pode já ter sido trocada por outra fora da tabela; a China, sem decisão na tabela, segue offline até o BIS voltar.
