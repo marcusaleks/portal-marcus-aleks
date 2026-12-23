@@ -30,8 +30,19 @@ describe('aplicarDecisoes', () => {
     expect(r).toEqual({ atual: { data: '2026-12-22', valor: 1.5 }, origem: 'fonte', proxima: null });
   });
 
-  test('fonte fora do ar: não inventa a taxa em vigor', () => {
-    const r = aplicarDecisoes('JP', null, dia('2026-12-22'), D);
+  test('fonte fora do ar com decisão recente: vale o comunicado', () => {
+    const r = aplicarDecisoes('JP', null, dia('2026-12-23'), D);
+    expect(r).toEqual({ atual: { data: '2026-12-21', valor: 1.5 }, origem: 'decisao', proxima: null });
+  });
+
+  test('fonte fora do ar com decisão antiga: não inventa a taxa em vigor', () => {
+    const r = aplicarDecisoes('JP', null, dia('2027-01-05'), D);
+    expect(r.atual).toBeNull();
+    expect(r.origem).toBeNull();
+  });
+
+  test('fonte fora do ar sem decisão: fica offline', () => {
+    const r = aplicarDecisoes('CN', null, dia('2026-12-23'), D);
     expect(r.atual).toBeNull();
     expect(r.origem).toBeNull();
   });
@@ -61,10 +72,13 @@ D,JP,2026-12-15,1.25
 const bce = (data: string, valor: string) =>
   `KEY,FREQ,REF_AREA,CURRENCY,PROVIDER_FM,INSTRUMENT_FM,PROVIDER_FM_ID,DATA_TYPE_FM,TIME_PERIOD,OBS_VALUE\nFM.D.U2.EUR.4F.KR.DFR.LEV,D,U2,EUR,4F,KR,DFR,LEV,${data},${valor}\n`;
 
-function mockFontes(bceCsv: string) {
+function mockFontes(bceCsv: string, bisFora = false) {
   const ok = (body: string) => ({ ok: true, status: 200, text: async () => body, json: async () => JSON.parse(body) });
   global.fetch = jest.fn(async (url: string) => {
-    if (url.includes('stats.bis.org')) return ok(BIS);
+    if (url.includes('stats.bis.org')) {
+      if (bisFora) return { ok: false, status: 503, text: async () => 'Application is not available' };
+      return ok(BIS);
+    }
     if (url.includes('data-api.ecb.europa.eu')) return ok(bceCsv);
     if (url.includes('newyorkfed')) {
       return ok(JSON.stringify({ refRates: [{ effectiveDate: '2026-12-17', targetRateFrom: 4, targetRateTo: 4.25 }] }));
@@ -114,5 +128,14 @@ describe('GET /api/bancos-centrais com decisões anunciadas', () => {
     const b = await chamarApi();
     expect(b['Zona do Euro']).toMatchObject({ taxa_str: '2,75%', origem: 'fonte' });
     expect(b['Zona do Euro'].proxima_str).toBeUndefined();
+  });
+
+  test('23/12 com o BIS fora do ar: Japão mostra o comunicado, China fica offline', async () => {
+    jest.useFakeTimers({ now: dia('2026-12-23'), doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] });
+    mockFontes(bce('2026-12-23', '2.75'), true);
+    const b = await chamarApi();
+    expect(b['Japão']).toMatchObject({ taxa_str: '1,50%', data: '2026-12-21', origem: 'decisao', status: 'live' });
+    expect(b['China']).toMatchObject({ taxa_str: null, status: 'offline' });
+    expect(b['Reino Unido']).toMatchObject({ taxa_str: '4,00%', origem: 'fonte' });
   });
 });
