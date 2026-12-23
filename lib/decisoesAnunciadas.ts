@@ -15,7 +15,7 @@
 // dado igual ou mais novo que a vigência: assim que a fonte alcança, vale a
 // fonte. Entradas antigas podem ficar aqui sem efeito.
 
-import type { Observacao } from './bancosCentrais';
+import { IDADE_MAXIMA_DIAS, idadeEmDias, type Observacao } from './bancosCentrais';
 
 export type BancoDecisao = 'BCE' | 'BOE' | 'JP' | 'CN';
 
@@ -76,8 +76,15 @@ export function aplicarDecisoes(
   let atual = obs;
   let origem: TaxaComDecisao['origem'] = obs ? 'fonte' : null;
   // Só substitui a fonte quando ela ainda tem dado de antes da vigência.
-  // Se a fonte caiu (obs null), não inventa a taxa: fica offline como antes.
   if (obs && ultimaVigente && obs.data < ultimaVigente.vigencia) {
+    atual = { data: ultimaVigente.vigencia, valor: ultimaVigente.valor };
+    origem = 'decisao';
+  }
+  // Fonte fora do ar (obs null): usa a decisão só se ela passou a valer há
+  // poucos dias (mesmo limite de idade de um dado "live"). Uma decisão mais
+  // antiga pode já ter sido trocada por outra que não está na tabela, então
+  // nesse caso o banco fica offline como antes.
+  if (!obs && ultimaVigente && idadeEmDias(ultimaVigente.vigencia, agora) <= IDADE_MAXIMA_DIAS) {
     atual = { data: ultimaVigente.vigencia, valor: ultimaVigente.valor };
     origem = 'decisao';
   }
