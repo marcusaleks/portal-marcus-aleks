@@ -3,7 +3,7 @@
   "series_name": "SELIC — Taxa diária (% a.d.)",
   "base_date": "1999-12-31",
   "base_value": 1,
-  "last_updated": "2026-12-22T21:08:23.640Z",
+  "last_updated": "2026-12-23T06:26:14.099Z",
   "source": "BCB — bcdata.sgs.11 + Série 432 (projeção COPOM)",
   "data": [
     {
@@ -40646,152 +40646,152 @@
     },
     {
       "date": "2026-12-22",
-      "taxa_diaria": 0.051137,
-      "indice": 22.39383781,
-      "tipo": "projecao"
+      "taxa_diaria": 0.050788,
+      "indice": 22.39375965,
+      "tipo": "historico"
     },
     {
       "date": "2026-12-23",
       "taxa_diaria": 0.051137,
-      "indice": 22.4052894,
+      "indice": 22.40521119,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-24",
       "taxa_diaria": 0.051137,
-      "indice": 22.41674684,
+      "indice": 22.4166686,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-28",
       "taxa_diaria": 0.051137,
-      "indice": 22.42821014,
+      "indice": 22.42813186,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-29",
       "taxa_diaria": 0.051137,
-      "indice": 22.43967931,
+      "indice": 22.43960098,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-30",
       "taxa_diaria": 0.051137,
-      "indice": 22.45115434,
+      "indice": 22.45107597,
       "tipo": "projecao"
     },
     {
       "date": "2026-12-31",
       "taxa_diaria": 0.051137,
-      "indice": 22.46263524,
+      "indice": 22.46255683,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-04",
       "taxa_diaria": 0.051137,
-      "indice": 22.474122,
+      "indice": 22.47404356,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-05",
       "taxa_diaria": 0.051137,
-      "indice": 22.48561465,
+      "indice": 22.48553616,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-06",
       "taxa_diaria": 0.051137,
-      "indice": 22.49711317,
+      "indice": 22.49703464,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-07",
       "taxa_diaria": 0.051137,
-      "indice": 22.50861757,
+      "indice": 22.508539,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-08",
       "taxa_diaria": 0.051137,
-      "indice": 22.52012785,
+      "indice": 22.52004924,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-11",
       "taxa_diaria": 0.051137,
-      "indice": 22.53164402,
+      "indice": 22.53156537,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-12",
       "taxa_diaria": 0.051137,
-      "indice": 22.54316608,
+      "indice": 22.54308739,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-13",
       "taxa_diaria": 0.051137,
-      "indice": 22.55469403,
+      "indice": 22.5546153,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-14",
       "taxa_diaria": 0.051137,
-      "indice": 22.56622787,
+      "indice": 22.5661491,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-15",
       "taxa_diaria": 0.051137,
-      "indice": 22.57776761,
+      "indice": 22.57768881,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-18",
       "taxa_diaria": 0.051137,
-      "indice": 22.58931326,
+      "indice": 22.58923441,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-19",
       "taxa_diaria": 0.051137,
-      "indice": 22.60086481,
+      "indice": 22.60078592,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-20",
       "taxa_diaria": 0.051137,
-      "indice": 22.61242226,
+      "indice": 22.61234333,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-21",
       "taxa_diaria": 0.051137,
-      "indice": 22.62398563,
+      "indice": 22.62390666,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-22",
       "taxa_diaria": 0.051137,
-      "indice": 22.6355549,
+      "indice": 22.6354759,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-25",
       "taxa_diaria": 0.051137,
-      "indice": 22.6471301,
+      "indice": 22.64705105,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-26",
       "taxa_diaria": 0.051137,
-      "indice": 22.65871121,
+      "indice": 22.65863212,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-27",
       "taxa_diaria": 0.051137,
-      "indice": 22.67029825,
+      "indice": 22.67021912,
       "tipo": "projecao"
     }
   ]
