@@ -176,7 +176,7 @@ export default function JurosBasicosCard({
             : estado === 'offline'
               ? 'Indisponível'
               : b.origem === 'decisao'
-                ? `Comunicado oficial do banco central · vale desde ${fmtData(b.data)} (a série diária ainda não foi atualizada)`
+                ? `Comunicado oficial do banco central · vale desde ${fmtData(b.data)} (a série diária ainda não mostra esta taxa ou está fora do ar)`
                 : `Série diária oficial · dado de ${fmtData(b.data)}`) + dicaAnunciada,
       };
     }),
