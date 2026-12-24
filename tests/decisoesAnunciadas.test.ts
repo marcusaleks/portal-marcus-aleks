@@ -52,12 +52,48 @@ describe('aplicarDecisoes', () => {
     expect(r).toEqual({ atual: { data: '2026-12-15', valor: 3 }, origem: 'fonte', proxima: null });
   });
 
+  test('com validaAte: a reserva vale até a véspera da próxima decisão, mesmo com a decisão antiga', () => {
+    const R: Decisao[] = [{ ...D[0], validaAte: '2027-01-22' }];
+    expect(aplicarDecisoes('JP', null, dia('2027-01-05'), R)).toEqual({
+      atual: { data: '2026-12-21', valor: 1.5 },
+      origem: 'decisao',
+      proxima: null,
+      reservaAte: '2027-01-22',
+    });
+    expect(aplicarDecisoes('JP', null, dia('2027-01-21'), R).origem).toBe('decisao');
+  });
+
+  test('com validaAte: no dia da próxima decisão a reserva acaba e o banco fica offline', () => {
+    const R: Decisao[] = [{ ...D[0], validaAte: '2027-01-22' }];
+    const r = aplicarDecisoes('JP', null, dia('2027-01-22'), R);
+    expect(r.atual).toBeNull();
+    expect(r.origem).toBeNull();
+    expect(r.reservaAte).toBeUndefined();
+  });
+
+  test('com validaAte e a fonte no ar: vale a fonte, sem reserva', () => {
+    const R: Decisao[] = [{ ...D[0], validaAte: '2027-01-22' }];
+    const r = aplicarDecisoes('JP', { data: '2027-01-05', valor: 1.5 }, dia('2027-01-06'), R);
+    expect(r).toEqual({ atual: { data: '2027-01-05', valor: 1.5 }, origem: 'fonte', proxima: null });
+  });
+
+  test('LPR da China: a fixação de dez/2026 serve de reserva até a de jan/2027', () => {
+    const cn = DECISOES.find((d) => d.banco === 'CN');
+    expect(cn).toMatchObject({ valor: 3, vigencia: '2026-12-21', validaAte: '2027-01-20' });
+    expect(aplicarDecisoes('CN', null, dia('2026-12-24')).atual).toEqual({ data: '2026-12-21', valor: 3 });
+    expect(aplicarDecisoes('CN', null, dia('2027-01-20')).atual).toBeNull();
+  });
+
   test('tabela real: toda entrada tem datas válidas e vigência depois do anúncio', () => {
     for (const d of DECISOES) {
       expect(d.anunciada).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(d.vigencia).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(d.vigencia >= d.anunciada).toBe(true);
       expect(Number.isFinite(d.valor)).toBe(true);
+      if (d.validaAte) {
+        expect(d.validaAte).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(d.validaAte > d.vigencia).toBe(true);
+      }
     }
   });
 });
@@ -130,12 +166,28 @@ describe('GET /api/bancos-centrais com decisões anunciadas', () => {
     expect(b['Zona do Euro'].proxima_str).toBeUndefined();
   });
 
-  test('23/12 com o BIS fora do ar: Japão mostra o comunicado, China fica offline', async () => {
+  test('23/12 com o BIS fora do ar: Japão e China mostram a taxa em vigor', async () => {
     jest.useFakeTimers({ now: dia('2026-12-23'), doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] });
     mockFontes(bce('2026-12-23', '2.75'), true);
     const b = await chamarApi();
     expect(b['Japão']).toMatchObject({ taxa_str: '1,50%', data: '2026-12-21', origem: 'decisao', status: 'live' });
-    expect(b['China']).toMatchObject({ taxa_str: null, status: 'offline' });
+    expect(b['China']).toMatchObject({ taxa_str: '3,00%', data: '2026-12-21', origem: 'decisao', status: 'live' });
     expect(b['Reino Unido']).toMatchObject({ taxa_str: '4,00%', origem: 'fonte' });
+  });
+
+  test('05/01 com o BIS ainda fora: Japão segue em 1,50% até a reunião de 22/01, sem ficar desatualizado', async () => {
+    jest.useFakeTimers({ now: dia('2027-01-05'), doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] });
+    mockFontes(bce('2027-01-05', '2.75'), true);
+    const b = await chamarApi();
+    expect(b['Japão']).toMatchObject({ taxa_str: '1,50%', data: '2026-12-21', origem: 'decisao', status: 'live' });
+    expect(b['China']).toMatchObject({ taxa_str: '3,00%', origem: 'decisao', status: 'live' });
+  });
+
+  test('22/01 com o BIS ainda fora: dia da reunião do BoJ, o Japão volta a ficar offline', async () => {
+    jest.useFakeTimers({ now: dia('2027-01-22'), doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] });
+    mockFontes(bce('2027-01-22', '2.75'), true);
+    const b = await chamarApi();
+    expect(b['Japão']).toMatchObject({ taxa_str: null, status: 'offline' });
+    expect(b['China']).toMatchObject({ taxa_str: null, status: 'offline' });
   });
 });

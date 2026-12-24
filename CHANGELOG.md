@@ -8,6 +8,11 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Fixed
+
+- **Juros básicos com o BIS fora do ar:** a decisão registrada em `lib/decisoesAnunciadas.ts` pode trazer `validaAte`, a próxima decisão do calendário oficial. Com a fonte fora, a taxa vale como reserva até a véspera dessa data, e não só por 10 dias. Japão: 1,50% até a 1ª reunião do BoJ de 2027 (22/01/2027), em vez de ficar offline em 01/01/2027.
+- **China com reserva:** LPR de 1 ano de dez/2026 (3,00%, divulgada em 21/12/2026) entra na tabela e vale até a LPR de jan/2027 (20/01/2027). Antes a China ficava offline sempre que o BIS caía.
+
 ---
 
 ## [1.8.1] — 2026-12-23
