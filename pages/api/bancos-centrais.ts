@@ -129,9 +129,12 @@ export default async function handler(_req: NextApiRequest, res: NextApiResponse
 
   // Bancos cuja taxa pode ter decisão anunciada ainda não refletida na fonte.
   const comDecisao = (pais: string, banco: string, chave: BancoDecisao, obs: Observacao | null): BancoCentralItem => {
-    const { atual, origem, proxima } = aplicarDecisoes(chave, obs, agora);
+    const { atual, origem, proxima, reservaAte } = aplicarDecisoes(chave, obs, agora);
     const b = item(pais, banco, atual ? fmtPct(atual.valor) : null, atual?.data ?? null);
     if (origem) b.origem = origem;
+    // Reserva até a próxima decisão marcada: a taxa segue em vigor mesmo com a
+    // data da decisão mais velha que IDADE_MAXIMA_DIAS.
+    if (reservaAte) b.status = 'live';
     if (proxima) {
       b.proxima_str = fmtPct(proxima.valor);
       b.proxima_vigencia = proxima.vigencia;
