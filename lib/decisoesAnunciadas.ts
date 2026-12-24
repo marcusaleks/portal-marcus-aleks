@@ -11,7 +11,10 @@
 //   alcançar.
 //
 // Esta tabela é mantida à mão, a cada decisão que mude a taxa, com o
-// comunicado oficial como fonte. Ela nunca substitui uma fonte que já tenha
+// comunicado oficial como fonte. Com `validaAte` (a próxima decisão marcada no
+// calendário oficial, de public/*.md), a entrada também serve de reserva
+// enquanto a fonte estiver fora do ar: até a véspera dessa data a taxa não
+// tem como ter mudado. Sem `validaAte`, a reserva dura só IDADE_MAXIMA_DIAS. Ela nunca substitui uma fonte que já tenha
 // dado igual ou mais novo que a vigência: assim que a fonte alcança, vale a
 // fonte. Entradas antigas podem ficar aqui sem efeito.
 
@@ -25,6 +28,9 @@ export type Decisao = {
   anunciada: string; // ISO "YYYY-MM-DD"
   vigencia: string; // ISO "YYYY-MM-DD", primeiro dia em que vale
   fonte: string; // comunicado oficial
+  // Próxima decisão marcada no calendário oficial. Com a fonte fora do ar, a
+  // taxa vale como reserva até a véspera dessa data.
+  validaAte?: string; // ISO "YYYY-MM-DD"
 };
 
 export const DECISOES: readonly Decisao[] = [
@@ -41,6 +47,15 @@ export const DECISOES: readonly Decisao[] = [
     anunciada: '2026-12-18',
     vigencia: '2026-12-21',
     fonte: 'BoJ, Change in the Guideline for Money Market Operations, 18/12/2026',
+    validaAte: '2027-01-22', // 1ª reunião de 2027 (public/boj.md)
+  },
+  {
+    banco: 'CN',
+    valor: 3.0,
+    anunciada: '2026-12-21',
+    vigencia: '2026-12-21',
+    fonte: 'LPR de 1 ano de dez/2026, National Interbank Funding Center, 21/12/2026 (mantida em 3,0%)',
+    validaAte: '2027-01-20', // LPR jan/2027 (public/pboc.md)
   },
 ];
 
@@ -48,6 +63,8 @@ export type TaxaComDecisao = {
   atual: Observacao | null; // taxa em vigor hoje (da fonte ou da decisão)
   origem: 'fonte' | 'decisao' | null;
   proxima: { valor: number; vigencia: string } | null; // anunciada, ainda não vale
+  // Só quando a fonte está fora e a taxa vem da reserva até a próxima decisão.
+  reservaAte?: string;
 };
 
 /** Data de hoje em UTC, "YYYY-MM-DD". */
@@ -80,13 +97,22 @@ export function aplicarDecisoes(
     atual = { data: ultimaVigente.vigencia, valor: ultimaVigente.valor };
     origem = 'decisao';
   }
-  // Fonte fora do ar (obs null): usa a decisão só se ela passou a valer há
-  // poucos dias (mesmo limite de idade de um dado "live"). Uma decisão mais
-  // antiga pode já ter sido trocada por outra que não está na tabela, então
-  // nesse caso o banco fica offline como antes.
-  if (!obs && ultimaVigente && idadeEmDias(ultimaVigente.vigencia, agora) <= IDADE_MAXIMA_DIAS) {
-    atual = { data: ultimaVigente.vigencia, valor: ultimaVigente.valor };
-    origem = 'decisao';
+  // Fonte fora do ar (obs null):
+  // - com `validaAte`, a decisão vale até a véspera da próxima decisão marcada,
+  //   porque antes dela a taxa não muda;
+  // - sem `validaAte`, só se ela passou a valer há poucos dias (mesmo limite
+  //   de um dado "live"), porque uma decisão antiga pode já ter sido trocada
+  //   por outra que não está na tabela.
+  // Fora disso o banco fica offline como antes.
+  let reservaAte: string | undefined;
+  if (!obs && ultimaVigente) {
+    const { validaAte } = ultimaVigente;
+    const vale = validaAte ? hoje < validaAte : idadeEmDias(ultimaVigente.vigencia, agora) <= IDADE_MAXIMA_DIAS;
+    if (vale) {
+      atual = { data: ultimaVigente.vigencia, valor: ultimaVigente.valor };
+      origem = 'decisao';
+      if (validaAte) reservaAte = validaAte;
+    }
   }
 
   const futuras = doBanco.filter((d) => d.vigencia > hoje).sort((a, b) => (a.vigencia < b.vigencia ? -1 : 1));
@@ -94,5 +120,5 @@ export function aplicarDecisoes(
   const proxima =
     futura && (!atual || futura.valor !== atual.valor) ? { valor: futura.valor, vigencia: futura.vigencia } : null;
 
-  return { atual, origem, proxima };
+  return reservaAte ? { atual, origem, proxima, reservaAte } : { atual, origem, proxima };
 }
