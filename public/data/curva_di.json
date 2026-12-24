@@ -1,31 +1,31 @@
 {
   "source": "https://www.anbima.com.br/informacoes/est-termo/CZ.asp",
-  "last_updated": "2026-12-23T20:57:59.505Z",
-  "asOf": "2026-12-23",
+  "last_updated": "2026-12-24T06:37:24.100Z",
+  "asOf": "2026-12-24",
   "items": [
     {
       "label": "DI 1 ano",
       "vertice_du": 252,
-      "taxa": 13.4456,
-      "taxa_str": "13,4456",
-      "taxa_anterior": 13.4919,
-      "var_pb": -5
+      "taxa": 13.4121,
+      "taxa_str": "13,4121",
+      "taxa_anterior": 13.4456,
+      "var_pb": -3
     },
     {
       "label": "DI 2 anos",
       "vertice_du": 504,
-      "taxa": 13.4469,
-      "taxa_str": "13,4469",
-      "taxa_anterior": 13.542,
-      "var_pb": -10
+      "taxa": 13.424,
+      "taxa_str": "13,4240",
+      "taxa_anterior": 13.4469,
+      "var_pb": -2
     },
     {
       "label": "DI 5 anos",
       "vertice_du": 1260,
-      "taxa": 13.8299,
-      "taxa_str": "13,8299",
-      "taxa_anterior": 13.9658,
-      "var_pb": -14
+      "taxa": 13.8611,
+      "taxa_str": "13,8611",
+      "taxa_anterior": 13.8299,
+      "var_pb": 3
     }
   ]
 }
