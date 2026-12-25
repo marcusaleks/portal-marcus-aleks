@@ -1,7 +1,7 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-24T20:55:53.105Z",
-  "asOf": "2026-12-24",
+  "last_updated": "2026-12-25T06:51:34.245Z",
+  "asOf": "2026-12-25",
   "items": [
     {
       "series_id": "DGS1MO",
@@ -42,20 +42,20 @@
     {
       "series_id": "T5YIE",
       "label": "Breakeven 5 anos (TIPS)",
-      "taxa": 2.18,
-      "taxa_str": "2.18",
-      "taxa_anterior": 2.16,
-      "var_pb": 2,
-      "data_obs": "2026-12-23"
+      "taxa": 2.16,
+      "taxa_str": "2.16",
+      "taxa_anterior": 2.18,
+      "var_pb": -2,
+      "data_obs": "2026-12-24"
     },
     {
       "series_id": "T10YIE",
       "label": "Breakeven 10 anos (TIPS)",
       "taxa": 2.17,
       "taxa_str": "2.17",
-      "taxa_anterior": 2.16,
-      "var_pb": 1,
-      "data_obs": "2026-12-23"
+      "taxa_anterior": 2.17,
+      "var_pb": 0,
+      "data_obs": "2026-12-24"
     }
   ],
   "spread_10a_2a_pb": 17,
