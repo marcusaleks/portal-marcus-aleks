@@ -25,6 +25,15 @@ describe('estadoPregaoB3', () => {
     expect(estadoPregaoB3(brt('2026-12-25T11:00:00'), feriados)).toBe('fechado');
     expect(estadoPregaoB3(brt('2026-12-31T11:00:00'), feriados)).toBe('fechado');
   });
+  test('feriados de 2027 da B3: fechado', () => {
+    expect(estadoPregaoB3(brt('2027-01-01T11:00:00'), feriados)).toBe('fechado');
+    expect(estadoPregaoB3(brt('2027-02-08T11:00:00'), feriados)).toBe('fechado');
+    expect(estadoPregaoB3(brt('2027-03-26T11:00:00'), feriados)).toBe('fechado');
+    expect(estadoPregaoB3(brt('2027-12-24T11:00:00'), feriados)).toBe('fechado');
+  });
+  test('primeiro pregão de 2027 (segunda 04/01): aberto', () => {
+    expect(estadoPregaoB3(brt('2027-01-04T11:00:00'), feriados)).toBe('aberto');
+  });
 });
 
 describe('cache de /api/market', () => {
