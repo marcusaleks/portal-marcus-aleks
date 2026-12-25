@@ -8,6 +8,14 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Added
+
+- **Feriados de 2027 no card "Próximos Feriados · Bolsas":** B3 (Ofício Circular 057/2026-VNC, 12 dias sem pregão e a Quarta-feira de Cinzas com abertura às 13h), NYSE (calendário 2026–2028 do NYSE Group) e LSE (página oficial de dias úteis). Sem isso, o card ficaria vazio e com o aviso de "desatualizado" depois de 31/12/2026, e `/api/market` trataria os feriados da B3 de 2027 como dias de pregão.
+
+### Changed
+
+- O rodapé do card mostra os anos das datas exibidas (ex.: "Calendário 2026–2027") em vez de "2026" fixo. As datas de 2026 continuam nas tabelas: o card já esconde as que passaram, e `/api/market` usa a tabela da B3 para saber se o dia tem pregão.
+
 ---
 
 ## [1.8.2] — 2026-12-24
