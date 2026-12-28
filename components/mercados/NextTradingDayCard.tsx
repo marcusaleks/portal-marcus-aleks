@@ -56,6 +56,10 @@ export default function NextTradingDayCard() {
     isHolidayListStale(holidaysByMercado[m] ?? [])
   );
   const hasLoadedAll = Object.keys(holidaysByMercado).length === 3;
+  // Anos das datas mostradas no card (ex.: "2026–2027" na virada do ano).
+  const anosExibidos = Array.from(new Set(groups.map((g) => g.date.split('/')[2]))).sort();
+  const rotuloAnos =
+    anosExibidos.length > 1 ? `${anosExibidos[0]}–${anosExibidos[anosExibidos.length - 1]}` : anosExibidos[0] ?? '';
   const showStaleBanner = hasLoadedAll && staleMercados.length > 0;
 
   return (
@@ -116,7 +120,7 @@ export default function NextTradingDayCard() {
       </div>
 
       <div className="text-[11px] text-[#4a6a8e] dark:text-slate-400 mt-2.5 px-0.5 leading-snug">
-        Calendário 2026 — atualizar manualmente ao virar o ano.
+        Calendário {rotuloAnos} — datas passadas saem sozinhas; atualizar a tabela manual ao virar o ano.
       </div>
     </div>
   );
