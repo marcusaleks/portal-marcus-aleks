@@ -1,16 +1,16 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-27T20:15:23.376Z",
-  "asOf": "2026-12-27",
+  "last_updated": "2026-12-29T00:20:26.557Z",
+  "asOf": "2026-12-28",
   "items": [
     {
       "series_id": "DGS1MO",
       "label": "T-Bill 1 mês",
-      "taxa": 4.34,
-      "taxa_str": "4.34",
-      "taxa_anterior": 4.31,
-      "var_pb": 3,
-      "data_obs": "2026-12-22"
+      "taxa": 4.35,
+      "taxa_str": "4.35",
+      "taxa_anterior": 4.35,
+      "var_pb": 0,
+      "data_obs": "2026-12-24"
     },
     {
       "series_id": "DGS2",
@@ -19,34 +19,34 @@
       "taxa_str": "4.85",
       "taxa_anterior": 4.86,
       "var_pb": -1,
-      "data_obs": "2026-12-22"
+      "data_obs": "2026-12-24"
     },
     {
       "series_id": "DGS10",
       "label": "T-Note 10 anos",
-      "taxa": 5.02,
-      "taxa_str": "5.02",
-      "taxa_anterior": 5.02,
-      "var_pb": 0,
-      "data_obs": "2026-12-22"
+      "taxa": 5.04,
+      "taxa_str": "5.04",
+      "taxa_anterior": 5.03,
+      "var_pb": 1,
+      "data_obs": "2026-12-24"
     },
     {
       "series_id": "DGS30",
       "label": "T-Bond 30 anos",
-      "taxa": 5.41,
-      "taxa_str": "5.41",
-      "taxa_anterior": 5.41,
-      "var_pb": 0,
-      "data_obs": "2026-12-22"
+      "taxa": 5.43,
+      "taxa_str": "5.43",
+      "taxa_anterior": 5.42,
+      "var_pb": 1,
+      "data_obs": "2026-12-24"
     },
     {
       "series_id": "T5YIE",
       "label": "Breakeven 5 anos (TIPS)",
-      "taxa": 2.16,
-      "taxa_str": "2.16",
-      "taxa_anterior": 2.18,
-      "var_pb": -2,
-      "data_obs": "2026-12-24"
+      "taxa": 2.17,
+      "taxa_str": "2.17",
+      "taxa_anterior": 2.16,
+      "var_pb": 1,
+      "data_obs": "2026-12-28"
     },
     {
       "series_id": "T10YIE",
@@ -55,10 +55,10 @@
       "taxa_str": "2.17",
       "taxa_anterior": 2.17,
       "var_pb": 0,
-      "data_obs": "2026-12-24"
+      "data_obs": "2026-12-28"
     }
   ],
-  "spread_10a_2a_pb": 17,
+  "spread_10a_2a_pb": 19,
   "inflation": [
     {
       "series_id": "CPIAUCSL",
