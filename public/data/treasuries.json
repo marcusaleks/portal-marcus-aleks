@@ -1,43 +1,43 @@
 {
   "source": "https://fred.stlouisfed.org/ (FRED API)",
-  "last_updated": "2026-12-31T07:09:07.865Z",
+  "last_updated": "2026-12-31T21:38:42.963Z",
   "asOf": "2026-12-31",
   "items": [
     {
       "series_id": "DGS1MO",
       "label": "T-Bill 1 mês",
-      "taxa": 4.34,
-      "taxa_str": "4.34",
-      "taxa_anterior": 4.36,
-      "var_pb": -2,
-      "data_obs": "2026-12-29"
+      "taxa": 4.33,
+      "taxa_str": "4.33",
+      "taxa_anterior": 4.34,
+      "var_pb": -1,
+      "data_obs": "2026-12-30"
     },
     {
       "series_id": "DGS2",
       "label": "T-Note 2 anos",
-      "taxa": 4.85,
-      "taxa_str": "4.85",
+      "taxa": 4.83,
+      "taxa_str": "4.83",
       "taxa_anterior": 4.85,
-      "var_pb": 0,
-      "data_obs": "2026-12-29"
+      "var_pb": -2,
+      "data_obs": "2026-12-30"
     },
     {
       "series_id": "DGS10",
       "label": "T-Note 10 anos",
-      "taxa": 5.07,
-      "taxa_str": "5.07",
-      "taxa_anterior": 5.04,
-      "var_pb": 3,
-      "data_obs": "2026-12-29"
+      "taxa": 5.06,
+      "taxa_str": "5.06",
+      "taxa_anterior": 5.07,
+      "var_pb": -1,
+      "data_obs": "2026-12-30"
     },
     {
       "series_id": "DGS30",
       "label": "T-Bond 30 anos",
-      "taxa": 5.46,
-      "taxa_str": "5.46",
-      "taxa_anterior": 5.44,
-      "var_pb": 2,
-      "data_obs": "2026-12-29"
+      "taxa": 5.47,
+      "taxa_str": "5.47",
+      "taxa_anterior": 5.46,
+      "var_pb": 1,
+      "data_obs": "2026-12-30"
     },
     {
       "series_id": "T5YIE",
@@ -58,7 +58,7 @@
       "data_obs": "2026-12-30"
     }
   ],
-  "spread_10a_2a_pb": 22,
+  "spread_10a_2a_pb": 23,
   "inflation": [
     {
       "series_id": "CPIAUCSL",
