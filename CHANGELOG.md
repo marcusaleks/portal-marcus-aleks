@@ -8,6 +8,10 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Security
+
+- **`npm audit` voltou a travar os PRs:** alerta alto novo no `js-yaml` (GHSA-2xrw-5p2q-h55j, consumo descontrolado de recursos), dependência só de desenvolvimento (via Jest/istanbul e commitlint/cosmiconfig). Atualizado só no `package-lock.json`: 4.3.2 → 4.3.3 e 3.15.2 → 3.15.3 (cópia aninhada em `@istanbuljs/load-nyc-config`). Sem mudança no `package.json` nem no código. Destrava o PR de dados #336 (dados de 31/12/2026).
+
 ### Added
 
 - **Feriados de 2027 no card "Próximos Feriados · Bolsas":** B3 (Ofício Circular 057/2026-VNC, 12 dias sem pregão e a Quarta-feira de Cinzas com abertura às 13h), NYSE (calendário 2026–2028 do NYSE Group) e LSE (página oficial de dias úteis). Sem isso, o card ficaria vazio e com o aviso de "desatualizado" depois de 31/12/2026, e `/api/market` trataria os feriados da B3 de 2027 como dias de pregão.
