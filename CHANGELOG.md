@@ -10,7 +10,7 @@ Versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Security
 
-- **`npm audit` voltou a travar os PRs:** alerta alto novo no `js-yaml` (GHSA-2xrw-5p2q-h55j, consumo descontrolado de recursos), dependência só de desenvolvimento (via Jest/istanbul e commitlint/cosmiconfig). Atualizado só no `package-lock.json`: 4.3.2 → 4.3.3 e 3.15.2 → 3.15.3 (cópia aninhada em `@istanbuljs/load-nyc-config`). Sem mudança no `package.json` nem no código. Destrava o PR de dados #336 (dados de 31/12/2026).
+- **`npm audit` voltou a travar os PRs:** alerta alto novo no `js-yaml` (GHSA-2xrw-5p2q-h55j, consumo descontrolado de recursos), dependência só de desenvolvimento (via Jest/istanbul e commitlint/cosmiconfig). Os `overrides` do `package.json` passam a fixar 4.3.3 e 3.15.3 (antes 4.3.2 e 3.15.2), e o `package-lock.json` acompanha (cópia aninhada em `@istanbuljs/load-nyc-config`). Sem mudança de código. Destrava o PR de dados #336 (dados de 31/12/2026).
 
 ### Added
 
