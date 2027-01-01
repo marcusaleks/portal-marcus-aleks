@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-31T21:38:15.403Z",
+  "last_updated": "2027-01-01T21:52:04.680Z",
   "source": "Feriados nacionais fixos (Lei 9.093/1995)",
   "feriados": [
     {
@@ -896,6 +896,38 @@
     },
     {
       "date": "2027-12-25",
+      "nome": "Natal"
+    },
+    {
+      "date": "2028-01-01",
+      "nome": "Confraternização Universal"
+    },
+    {
+      "date": "2028-04-21",
+      "nome": "Tiradentes"
+    },
+    {
+      "date": "2028-05-01",
+      "nome": "Dia do Trabalho"
+    },
+    {
+      "date": "2028-09-07",
+      "nome": "Independência do Brasil"
+    },
+    {
+      "date": "2028-10-12",
+      "nome": "Nossa Senhora Aparecida"
+    },
+    {
+      "date": "2028-11-02",
+      "nome": "Finados"
+    },
+    {
+      "date": "2028-11-15",
+      "nome": "Proclamação da República"
+    },
+    {
+      "date": "2028-12-25",
       "nome": "Natal"
     }
   ]
