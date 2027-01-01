@@ -3,7 +3,7 @@
   "series_name": "SELIC — Taxa diária (% a.d.)",
   "base_date": "1999-12-31",
   "base_value": 1,
-  "last_updated": "2026-12-27T20:14:50.339Z",
+  "last_updated": "2026-12-31T21:38:15.403Z",
   "source": "BCB — bcdata.sgs.11 + Série 432 (projeção COPOM)",
   "data": [
     {
@@ -40664,134 +40664,134 @@
     },
     {
       "date": "2026-12-28",
-      "taxa_diaria": 0.051137,
-      "indice": 22.42797529,
-      "tipo": "projecao"
+      "taxa_diaria": 0.050788,
+      "indice": 22.42789701,
+      "tipo": "historico"
     },
     {
       "date": "2026-12-29",
-      "taxa_diaria": 0.051137,
-      "indice": 22.43944433,
-      "tipo": "projecao"
+      "taxa_diaria": 0.050788,
+      "indice": 22.43928769,
+      "tipo": "historico"
     },
     {
       "date": "2026-12-30",
-      "taxa_diaria": 0.051137,
-      "indice": 22.45091924,
-      "tipo": "projecao"
+      "taxa_diaria": 0.050788,
+      "indice": 22.45068415,
+      "tipo": "historico"
     },
     {
       "date": "2026-12-31",
-      "taxa_diaria": 0.051137,
-      "indice": 22.46240002,
-      "tipo": "projecao"
+      "taxa_diaria": 0.050788,
+      "indice": 22.4620864,
+      "tipo": "historico"
     },
     {
       "date": "2027-01-04",
       "taxa_diaria": 0.051137,
-      "indice": 22.47388667,
+      "indice": 22.47357289,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-05",
       "taxa_diaria": 0.051137,
-      "indice": 22.48537919,
+      "indice": 22.48506525,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-06",
       "taxa_diaria": 0.051137,
-      "indice": 22.49687759,
+      "indice": 22.49656349,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-07",
       "taxa_diaria": 0.051137,
-      "indice": 22.50838187,
+      "indice": 22.50806761,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-08",
       "taxa_diaria": 0.051137,
-      "indice": 22.51989203,
+      "indice": 22.51957761,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-11",
       "taxa_diaria": 0.051137,
-      "indice": 22.53140808,
+      "indice": 22.5310935,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-12",
       "taxa_diaria": 0.051137,
-      "indice": 22.54293002,
+      "indice": 22.54261528,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-13",
       "taxa_diaria": 0.051137,
-      "indice": 22.55445785,
+      "indice": 22.55414294,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-14",
       "taxa_diaria": 0.051137,
-      "indice": 22.56599157,
+      "indice": 22.56567651,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-15",
       "taxa_diaria": 0.051137,
-      "indice": 22.57753119,
+      "indice": 22.57721597,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-18",
       "taxa_diaria": 0.051137,
-      "indice": 22.58907672,
+      "indice": 22.58876133,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-19",
       "taxa_diaria": 0.051137,
-      "indice": 22.60062814,
+      "indice": 22.6003126,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-20",
       "taxa_diaria": 0.051137,
-      "indice": 22.61218548,
+      "indice": 22.61186977,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-21",
       "taxa_diaria": 0.051137,
-      "indice": 22.62374872,
+      "indice": 22.62343285,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-22",
       "taxa_diaria": 0.051137,
-      "indice": 22.63531788,
+      "indice": 22.63500185,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-25",
       "taxa_diaria": 0.051137,
-      "indice": 22.64689295,
+      "indice": 22.64657676,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-26",
       "taxa_diaria": 0.051137,
-      "indice": 22.65847395,
+      "indice": 22.65815759,
       "tipo": "projecao"
     },
     {
       "date": "2027-01-27",
       "taxa_diaria": 0.051137,
-      "indice": 22.67006086,
+      "indice": 22.66974435,
       "tipo": "projecao"
     }
   ]
