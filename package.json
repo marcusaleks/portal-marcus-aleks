@@ -1,6 +1,6 @@
 {
   "name": "portal-marcus-aleks",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
